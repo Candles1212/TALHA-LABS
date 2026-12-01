@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="robots" content="noindex,nofollow,noarchive">
+  <meta name="theme-color" content="#22236F">
+  <title>LabOS | TALHA LABS</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/css/labos.css">
+</head>
+<body>
+  <div id="login-screen" class="login-screen">
+    <section class="login-card">
+      <div class="brand-lockup"><span class="brand-mark">TL</span><span><b>TALHA LABS</b><small>Clinical Laboratory · LabOS</small></span></div>
+      <div class="eyebrow">PRIVATE LABORATORY WORKSPACE</div>
+      <h1>Welcome back.</h1>
+      <p class="muted">Sign in with the laboratory administrator account to access patient and operational records.</p>
+      <form id="login-form" class="form-stack">
+        <label>Email address<input name="email" type="email" autocomplete="username" required></label>
+        <label>Password<input name="password" type="password" autocomplete="current-password" required></label>
+        <button class="btn primary full" type="submit">Sign in securely</button>
+        <p id="login-error" class="form-error" role="alert"></p>
+      </form>
+      <div class="login-foot"><span class="lock-dot"></span> Private access · No public registration</div>
+      <div id="setup-warning" class="setup-warning" hidden></div>
+    </section>
+  </div>
+
+  <div id="app-shell" class="app-shell" hidden>
+    <aside class="sidebar" id="sidebar">
+      <div class="brand-lockup sidebar-brand"><span class="brand-mark">TL</span><span><b>TALHA LABS</b><small>LABORATORY OS</small></span></div>
+      <div class="nav-caption">WORKSPACE</div>
+      <nav class="side-nav" id="main-nav">
+        <button class="nav-item active" data-view="dashboard"><i>▦</i>Dashboard</button>
+        <button class="nav-item" data-view="patients"><i>♙</i>Patients</button>
+        <button class="nav-item" data-view="tests"><i>⚗</i>Test catalogue</button>
+        <button class="nav-item" data-view="profiles"><i>▤</i>Test profiles</button>
+        <button class="nav-item" data-view="orders"><i>▣</i>Orders & invoices</button>
+        <button class="nav-item" data-view="samples"><i>◉</i>Samples & barcodes</button>
+        <button class="nav-item" data-view="results"><i>⌁</i>Results entry</button>
+        <button class="nav-item" data-view="reports"><i>▧</i>Reports</button>
+      </nav>
+      <div class="nav-caption">OPERATIONS</div>
+      <nav class="side-nav">
+        <button class="nav-item" data-view="inventory"><i>▥</i>Stock & reagents</button>
+        <button class="nav-item" data-view="referrals"><i>♧</i>Referrals</button>
+        <button class="nav-item" data-view="expenses"><i>₨</i>Expenses & cashbook</button>
+        <button class="nav-item" data-view="home"><i>⌂</i>Home sampling</button>
+        <button class="nav-item" data-view="notifications"><i>✉</i>Notifications</button>
+      </nav>
+      <div class="nav-caption">ADMINISTRATION</div>
+      <nav class="side-nav">
+        <button class="nav-item" data-view="activity"><i>◷</i>Activity log</button>
+        <button class="nav-item" data-view="settings"><i>⚙</i>Lab settings</button>
+      </nav>
+      <div class="sidebar-bottom"><span class="status-indicator"></span><span>Secure workspace</span></div>
+    </aside>
+
+    <div class="main-area">
+      <header class="topbar">
+        <button class="icon-btn mobile-menu" id="mobile-menu" aria-label="Open navigation">☰</button>
+        <div><div class="top-kicker">TALHA LABS / LABOS</div><div class="top-title" id="top-title">Dashboard</div></div>
+        <div class="top-actions"><span class="admin-chip" id="admin-email">Administrator</span><button class="btn ghost small" id="signout-btn">Sign out</button></div>
+      </header>
+      <main id="view-root" class="view-root" tabindex="-1">
+        <div class="loading-state">Loading secure workspace…</div>
+      </main>
+      <footer class="app-footer">TALHA LABS LabOS <span>Private administrator workspace</span></footer>
+    </div>
+  </div>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script src="/labos/config.js"></script>
+  <script type="module" src="/labos/app.js"></script>
+</body>
+</html>
