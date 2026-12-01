@@ -9,9 +9,9 @@ create table if not exists public.lab_admins (
 
 create or replace function public.is_lab_admin()
 returns boolean language sql stable security invoker set search_path = ''
-as $$
-  select exists (select 1 from public.lab_admins a where a.user_id = (select auth.uid()))
-$$;
+as $
+  select coalesce((select auth.jwt() -> 'app_metadata' ->> 'lab_role') = 'admin', false)
+$;
 
 create table if not exists public.lab_settings (
   id uuid primary key default gen_random_uuid(),
@@ -159,11 +159,15 @@ alter table public.reports enable row level security;
 alter table public.payments enable row level security;
 alter table public.lab_audit_log enable row level security;
 
--- All records are restricted to the explicitly allow-listed administrator.
+-- lab_admins is bootstrap-managed by a trusted server/admin operation; an admin can only read their own row.
+drop policy if exists "lab admin full access" on public.lab_admins;
+create policy "admin can read own allow-list row" on public.lab_admins for select to authenticated using (user_id = (select auth.uid()));
+
+-- All other records are restricted to the trusted app_metadata admin claim.
 do $$
 declare t text;
 begin
-  foreach t in array array['lab_admins','lab_settings','patients','departments','tests','rate_lists','rate_list_prices','orders','order_items','results','report_templates','reports','payments','lab_audit_log']
+  foreach t in array array['lab_settings','patients','departments','tests','rate_lists','rate_list_prices','orders','order_items','results','report_templates','reports','payments','lab_audit_log']
   loop
     execute format('drop policy if exists "lab admin full access" on public.%I', t);
     execute format('create policy "lab admin full access" on public.%I for all to authenticated using (public.is_lab_admin()) with check (public.is_lab_admin())', t);
