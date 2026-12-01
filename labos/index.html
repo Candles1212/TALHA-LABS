@@ -103,7 +103,7 @@
 <section id="page-billing" class="page hidden"><div class="page-head"><div><h1>Billing & Payments</h1><p>Order invoices, payments and outstanding balances.</p></div></div><div class="card"><div class="toolbar"><input class="search" id="billSearch" placeholder="Search invoice or patient"></div><div id="billList"></div></div></section>
 <section id="page-rates" class="page hidden"><div class="page-head"><div><h1>Multiple Rate Lists</h1><p>Maintain separate price lists. Confirm all prices with the laboratory before live use.</p></div></div><div class="grid two"><div class="card"><h3>Create Rate List</h3><form id="rateForm"><div class="field"><label>Rate list name *</label><input name="name" required placeholder="e.g. Standard / Doctor Referral"></div><button class="btn">Create Rate List</button></form><p class="footnote">Each list can override catalogue prices per test. Default list is Standard.</p></div><div class="card"><h3>Rate Lists</h3><div id="rateList"></div></div></div></section>
 <section id="page-design" class="page hidden"><div class="page-head"><div><h1>Report Design Studio</h1><p>Customize your own TALHA LABS report appearance.</p></div></div><div class="grid two"><div class="card"><h3>Report Layout Settings</h3><form id="designForm"><div class="field"><label>Report title</label><input name="title"></div><div class="field"><label>Accent colour</label><select name="color"><option value="#3536A0">Royal blue</option><option value="#0F8B8D">Teal</option><option value="#6D9E20">Green</option></select></div><div class="field"><label>Header line</label><input name="header" placeholder="Laboratory address / contact"></div><div class="field"><label>Footer line</label><input name="footer" placeholder="Report footer note"></div><div class="field"><label>Report columns</label><select name="columns"><option value="1">Single column</option><option value="2">Two columns (long reports)</option></select></div><div class="field"><label><input type="checkbox" name="showPrevious"> Include previous result column</label></div><button class="btn">Save Design</button></form><p class="footnote">This preview supports title, accent colour, header/footer text, columns and previous-result display. Uploaded letterhead images and signed authorization need a secure backend before production.</p></div><div class="card"><h3>Supported print formats</h3><ul><li>A4 report on plain paper</li><li>Pre-printed letterhead workflow (browser print)</li><li>Thermal and laser invoice layouts (print scaling required)</li><li>PDF via browser print dialog</li><li>Abnormal values highlighted when result is outside configured range (manual review required)</li></ul></div></div></section>
-<section id="page-settings" class="page hidden"><div class="page-head"><div><h1>Settings & Backup</h1><p>Local data controls and system configuration.</p></div></div><div class="grid two"><div class="card"><h3>Laboratory Profile</h3><form id="labForm"><div class="field"><label>Laboratory name</label><input name="name"></div><div class="field"><label>Phone</label><input name="phone"></div><div class="field"><label>Address</label><textarea name="address"></textarea></div><button class="btn">Save Profile</button></form></div><div class="card"><h3>Workspace Backup</h3><p class="muted">Export the current cloud workspace as a JSON backup. Store exported files securely; this is a manual backup, not an automated backup service.</p><div class="toolbar"><button class="btn" id="exportData">Export JSON Backup</button><label class="btn light" for="importData">Import JSON</label><input class="hidden" id="importData" type="file" accept="application/json"></div><button class="btn outline" id="resetData">Reset Workspace Data</button><p class="footnote">Cloud authentication and administrator-only database access are active. Keep independent backups and follow laboratory authorization procedures.</p></div></div></section>
+<section id="page-settings" class="page hidden"><div class="page-head"><div><h1>Settings & Backup</h1><p>Local data controls and system configuration.</p></div></div><div class="grid two"><div class="card"><h3>Laboratory Profile</h3><form id="labForm"><div class="field"><label>Laboratory name</label><input name="name"></div><div class="field"><label>Phone</label><input name="phone"></div><div class="field"><label>Address</label><textarea name="address"></textarea></div><button class="btn">Save Profile</button></form></div><div class="card"><h3>Workspace Backup</h3><p class="muted">Export the current cloud workspace as a JSON backup. Store exported files securely; this is a manual backup, not an automated backup service.</p><div class="toolbar"><button class="btn" id="exportData">Export JSON Backup</button><label class="btn light" for="importData">Import JSON</label><input class="hidden" id="importData" type="file" accept="application/json"></div><button class="btn" id="resetData" style="background:#b42318;color:#fff">⚠ Reset Workspace</button><p class="footnote"><b>Destructive action:</b> Downloads a backup first, then requires the exact confirmation phrase <b>RESET TALHA LABS</b> and a second confirmation. Resets this LabOS workspace data only; it does not delete your admin account or database tables.</p></div></div></section>
 </div></main></div><div id="toast" class="toast hidden"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.0"></script>
 <script>
@@ -244,6 +244,33 @@ document.getElementById('labForm').onsubmit=e=>{e.preventDefault();const f=new F
 function renderSettings(){const f=document.getElementById('labForm');if(f)Object.entries(db.lab).forEach(([k,v])=>{if(f.elements[k])f.elements[k].value=v})}
 document.getElementById('exportData').onclick=()=>{const blob=new Blob([JSON.stringify(db,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='talha-labos-cloud-backup.json';a.click();URL.revokeObjectURL(a.href)};
 document.getElementById('importData').onchange=async e=>{try{const obj=JSON.parse(await e.target.files[0].text());if(!obj.patients||!obj.orders||!obj.tests)throw Error();db={...structuredClone(seed),...obj};save();toast('Cloud workspace backup imported')}catch{toast('Invalid backup file')}};
-document.getElementById('resetData').onclick=()=>toast('Workspace reset is disabled to protect patient records. Contact your system administrator for a controlled reset.');
+document.getElementById('resetData').onclick=async()=>{
+ const button=document.getElementById('resetData');
+ if(button.disabled)return;
+ const phrase='RESET TALHA LABS';
+ try{
+  button.disabled=true;button.textContent='Preparing secure reset…';
+  const {data:authData,error:authError}=await supabaseClient.auth.getUser();
+  if(authError||!authData.user)throw authError||new Error('Please sign in again.');
+  if((authData.user.email||'').toLowerCase()!==ADMIN_EMAIL||authData.user.app_metadata?.lab_role!=='admin')throw new Error('Only the approved TALHA LABS administrator can reset this workspace.');
+  await saveChain;
+  const backup=JSON.stringify(db,null,2);
+  const blob=new Blob([backup],{type:'application/json'});
+  const url=URL.createObjectURL(blob),a=document.createElement('a');
+  a.href=url;a.download='talha-labos-pre-reset-backup-'+new Date().toISOString().slice(0,10)+'.json';
+  document.body.appendChild(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),30000);
+  const typed=prompt('A backup download has been started. This will replace the entire current LabOS workspace (patients, orders, results, rate lists and settings) with the original empty starter workspace.\n\nTo continue, type exactly: '+phrase);
+  if(typed!==phrase){toast('Reset cancelled. Your workspace was not changed.');return;}
+  if(!confirm('FINAL WARNING: This reset cannot be undone from the dashboard. Confirm that you saved the downloaded backup and want to reset the workspace now.')){toast('Reset cancelled. Your workspace was not changed.');return;}
+  button.textContent='Resetting workspace…';
+  const next=structuredClone(seed);
+  const {error:writeError}=await supabaseClient.from('labos_workspace').upsert({id:true,payload:next,updated_by:authData.user.id,updated_at:new Date().toISOString()},{onConflict:'id'});
+  if(writeError)throw writeError;
+  db=next;selectedReport=null;renderAll();
+  toast('Workspace reset complete. The pre-reset JSON backup was downloaded.');
+ }catch(error){console.error('LabOS workspace reset failed',error);toast(error.message||'Workspace reset failed. Existing workspace was kept.');}
+ finally{button.disabled=false;button.textContent='⚠ Reset Workspace';}
+};
 bootLabOS();
 </script></body></html>
