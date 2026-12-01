@@ -9,9 +9,9 @@ create table if not exists public.lab_admins (
 
 create or replace function public.is_lab_admin()
 returns boolean language sql stable security invoker set search_path = ''
-as $
+as $func$
   select coalesce((select auth.jwt() -> 'app_metadata' ->> 'lab_role') = 'admin', false)
-$;
+$func$;
 
 create table if not exists public.lab_settings (
   id uuid primary key default gen_random_uuid(),
