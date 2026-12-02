@@ -80,6 +80,13 @@ module.exports = async function handler(req, res) {
     }
 
     if (req.method === "DELETE") {
+      if (req.body?.action === "clear_audit_logs") {
+        if (req.body.confirmAuditClear !== "TALHA_LABS_CLEAR_AUDIT_LOGS") {
+          return res.status(400).json({ error: "Audit-log cleanup confirmation is missing." });
+        }
+        const cleared = await db.collection("audit_logs").deleteMany({});
+        return res.status(200).json({ ok: true, auditLogsRemoved: cleared.deletedCount });
+      }
       if (!req.body || req.body.confirmCloudClean !== "TALHA_LABS_CLOUD_CLEAN") {
         return res.status(400).json({ error: "Cloud cleanup confirmation is missing." });
       }
