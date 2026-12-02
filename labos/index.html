@@ -95,13 +95,13 @@ dialog .field input{font-size:16px}
 <button data-page="patients"><span>♙</span>Patients</button><button data-page="orders"><span>▤</span>Test Orders</button>
 <button data-page="tests"><span>⚗</span>Test Catalogue</button><button data-page="results"><span>⌁</span>Result Entry</button>
 <button data-page="reports"><span>▧</span>Reports & Printing</button><button data-page="billing"><span>₨</span>Billing</button>
-<button data-page="rates"><span>≋</span>Rate Lists</button><button data-page="design"><span>✎</span>Report Design</button><button data-page="settings"><span>⚙</span>Settings & Backup</button>
-</nav><div class="side-foot">TALHA LABS LabOS<br>Private administrator workspace<br>Build: secure cloud workspace</div></aside>
-<main class="main"><header class="top"><div class="top-right"><button class="btn light menu" id="menuBtn">☰</button><div><strong id="topTitle">Dashboard</strong><br><small>Clinical Laboratory System</small></div></div><div class="top-right"><button class="btn outline small" id="logoutBtn" type="button">Sign out</button><span class="pill secure-pill">SECURE CLOUD</span><div class="avatar">TL</div></div></header>
-<div class="content"><div class="notice"><b>Administrator workspace.</b> Records are saved to the secured TALHA LABS cloud database. Result entry remains a draft workflow: a qualified laboratory professional must independently review and authorize results before any report is released.</div>
+<button data-page="rates"><span>≋</span>Rate Lists</button><button data-page="design"><span>✎</span>Report Design</button><button data-page="settings"><span>⚙</span>Settings</button>
+</nav><div class="side-foot">TALHA LABS LabOS<br>Private administrator workspace<br>Browser-only patient records</div></aside>
+<main class="main"><header class="top"><div class="top-right"><button class="btn light menu" id="menuBtn">☰</button><div><strong id="topTitle">Dashboard</strong><br><small>Clinical Laboratory System</small></div></div><div class="top-right"><button class="btn outline small" id="logoutBtn" type="button">Sign out</button><span class="pill secure-pill">LOCAL DATA</span><div class="avatar">TL</div></div></header>
+<div class="content"><div class="notice"><b>Administrator workspace.</b> Patient records stay in this browser only. The latest 3 patients and their orders are kept as recent history. Result entry remains a draft workflow: a qualified laboratory professional must independently review and authorize results before any report is released.</div>
 <section id="page-dashboard" class="page"><div class="page-head"><div><h1>Laboratory Overview</h1><p>Daily activity at a glance.</p></div><button class="btn" onclick="go('orders')">＋ New Test Order</button></div>
-<div class="grid stats"><div class="card"><div class="stat-label">Total Patients</div><div class="stat-value" id="statPatients">0</div><div class="stat-note">Registered in the secure cloud workspace</div></div><div class="card"><div class="stat-label">Total Orders</div><div class="stat-value" id="statOrders">0</div><div class="stat-note">All saved orders</div></div><div class="card"><div class="stat-label">Pending Results</div><div class="stat-value" id="statPending">0</div><div class="stat-note">Awaiting result entry</div></div><div class="card"><div class="stat-label">Outstanding Balance</div><div class="stat-value" id="statBalance">PKR 0</div><div class="stat-note">Unpaid order balance</div></div></div>
-<div class="grid two"><div class="card"><h3>Recent Test Orders</h3><div id="recentOrders"></div></div><div class="card"><h3>Quick Actions</h3><div class="grid"><button class="btn light" onclick="go('patients')">Register a patient</button><button class="btn light" onclick="go('orders')">Create test order</button><button class="btn light" onclick="go('results')">Enter test results</button><button class="btn light" onclick="go('reports')">Find & print report</button></div><p class="footnote">All totals are calculated from the secured cloud workspace.</p></div></div></section>
+<div class="grid stats"><div class="card"><div class="stat-label">Total Patients</div><div class="stat-value" id="statPatients">0</div><div class="stat-note">Latest 3 patients · browser only</div></div><div class="card"><div class="stat-label">Total Orders</div><div class="stat-value" id="statOrders">0</div><div class="stat-note">Orders for recent patients</div></div><div class="card"><div class="stat-label">Pending Results</div><div class="stat-value" id="statPending">0</div><div class="stat-note">Awaiting result entry</div></div><div class="card"><div class="stat-label">Outstanding Balance</div><div class="stat-value" id="statBalance">PKR 0</div><div class="stat-note">Unpaid order balance</div></div></div>
+<div class="grid two"><div class="card"><h3>Recent Test Orders</h3><div id="recentOrders"></div></div><div class="card"><h3>Quick Actions</h3><div class="grid"><button class="btn light" onclick="go('patients')">Register a patient</button><button class="btn light" onclick="go('orders')">Create test order</button><button class="btn light" onclick="go('results')">Enter test results</button><button class="btn light" onclick="go('reports')">Find & print report</button></div><p class="footnote">Patient records are stored only in this browser; no Drive or MEGA connection.</p></div></div></section>
 <section id="page-patients" class="page hidden"><div class="page-head"><div><h1>Patient Management</h1><p>Register and search patient records.</p></div></div><div class="grid two"><div class="card"><h3>Patient Registration</h3><form id="patientForm"><div class="form-grid"><div class="field"><label>Patient name *</label><input name="name" required></div><div class="field"><label>Phone</label><input name="phone" inputmode="tel"></div><div class="field"><label>Age</label><input name="age" type="number" min="0" max="120"></div><div class="field"><label>Gender</label><select name="gender"><option value="">Select</option><option>Male</option><option>Female</option><option>Other</option></select></div><div class="field"><label>Referring doctor</label><input name="doctor"></div><div class="field"><label>Patient reference</label><input name="reference" placeholder="Optional"></div><div class="field wide"><label>Notes</label><textarea name="notes"></textarea></div></div><button class="btn">Save Patient</button></form></div><div class="card"><h3>Patient Directory</h3><input class="search" id="patientSearch" placeholder="Search name, ID or phone"><div id="patientList" style="margin-top:13px"></div></div></div></section>
 <section id="page-orders" class="page hidden"><div class="page-head"><div><h1>Test Orders</h1><p>Create orders, select tests and prepare bills.</p></div></div><div class="grid two"><div class="card"><h3>Create New Order</h3><form id="orderForm"><div class="field"><label>Patient *</label><select name="patientId" id="orderPatient" required></select></div><div class="field"><label>Order date</label><input name="date" type="date" id="orderDate"></div><div class="field"><label>Rate list</label><select id="orderRate" name="rate"></select></div><div class="field"><label>Select tests *</label><div class="checklist" id="testChecks"></div></div><div class="field"><label>Additional service / charge</label><input name="extra" placeholder="e.g. Home collection"></div><div class="field"><label>Discount (PKR)</label><input name="discount" type="number" min="0" value="0"></div><div class="field"><label>Amount received (PKR)</label><input name="paid" type="number" min="0" value="0"></div><button class="btn">Save Order & Bill</button></form></div><div class="card"><h3>Order Register</h3><input class="search" id="orderSearch" placeholder="Search order, patient or test"><div id="orderList" style="margin-top:13px"></div></div></div></section>
 <section id="page-tests" class="page hidden"><div class="page-head"><div><h1>Test Catalogue</h1><p>Maintain tests, prices, reference ranges and fixed comments.</p></div></div><div class="grid two"><div class="card"><h3>Add / Edit Test</h3><form id="testForm"><input type="hidden" name="id"><div class="field"><label>Test name *</label><input name="name" required></div><div class="form-grid"><div class="field"><label>Department</label><select name="department"><option>Hematology</option><option>Biochemistry</option><option>Serology</option><option>Microbiology</option><option>Other</option></select></div><div class="field"><label>Price (PKR)</label><input name="price" type="number" min="0" value="0"></div><div class="field"><label>Unit</label><input name="unit" placeholder="e.g. g/dL"></div><div class="field"><label>Reference range</label><input name="range" placeholder="e.g. 12–16"></div><div class="field wide"><label>Fixed report comment</label><textarea name="comment" placeholder="Optional standard comment"></textarea></div></div><button class="btn">Save Test</button> <button class="btn light" type="reset">Clear</button></form></div><div class="card"><h3>Available Tests</h3><input class="search" id="testSearch" placeholder="Search test or department"><div id="testList" style="margin-top:13px"></div></div></div></section>
@@ -110,9 +110,8 @@ dialog .field input{font-size:16px}
 <section id="page-billing" class="page hidden"><div class="page-head"><div><h1>Billing & Payments</h1><p>Order invoices, payments and outstanding balances.</p></div></div><div class="card"><div class="toolbar"><input class="search" id="billSearch" placeholder="Search invoice or patient"></div><div id="billList"></div></div></section>
 <section id="page-rates" class="page hidden"><div class="page-head"><div><h1>Multiple Rate Lists</h1><p>Maintain separate price lists. Confirm all prices with the laboratory before live use.</p></div></div><div class="grid two"><div class="card"><h3>Create Rate List</h3><form id="rateForm"><div class="field"><label>Rate list name *</label><input name="name" required placeholder="e.g. Standard / Doctor Referral"></div><button class="btn">Create Rate List</button></form><p class="footnote">Each list can override catalogue prices per test. Default list is Standard.</p></div><div class="card"><h3>Rate Lists</h3><div id="rateList"></div></div></div></section>
 <section id="page-design" class="page hidden"><div class="page-head"><div><h1>Report Design Studio</h1><p>Customize your own TALHA LABS report appearance.</p></div></div><div class="grid two"><div class="card"><h3>Report Layout Settings</h3><form id="designForm"><div class="field"><label>Report title</label><input name="title"></div><div class="field"><label>Accent colour</label><select name="color"><option value="#3536A0">Royal blue</option><option value="#0F8B8D">Teal</option><option value="#6D9E20">Green</option></select></div><div class="field"><label>Header line</label><input name="header" placeholder="Laboratory address / contact"></div><div class="field"><label>Footer line</label><input name="footer" placeholder="Report footer note"></div><div class="field"><label>Report columns</label><select name="columns"><option value="1">Single column</option><option value="2">Two columns (long reports)</option></select></div><div class="field"><label><input type="checkbox" name="showPrevious"> Include previous result column</label></div><button class="btn">Save Design</button></form><p class="footnote">This preview supports title, accent colour, header/footer text, columns and previous-result display. Uploaded letterhead images and signed authorization need a secure backend before production.</p></div><div class="card"><h3>Supported print formats</h3><ul><li>A4 report on plain paper</li><li>Pre-printed letterhead workflow (browser print)</li><li>Thermal and laser invoice layouts (print scaling required)</li><li>PDF via browser print dialog</li><li>Abnormal values highlighted when result is outside configured range (manual review required)</li></ul></div></div></section>
-<section id="page-settings" class="page hidden"><div class="page-head"><div><h1>Settings & Backup</h1><p>Encrypted backups, version history and system configuration.</p></div></div><div class="grid two"><div class="card"><h3>Laboratory Profile</h3><form id="labForm"><div class="field"><label>Laboratory name</label><input name="name"></div><div class="field"><label>Phone</label><input name="phone"></div><div class="field"><label>Address</label><textarea name="address"></textarea></div><button class="btn">Save Profile</button></form></div><div class="card"><h3>Encrypted Backup</h3><p class="muted">Download a copy of the whole workspace locked with your own passphrase. Without the passphrase the file cannot be opened, so keep the passphrase safe and separate from the file.</p><div class="toolbar"><button class="btn" id="exportEncrypted" type="button">Download Encrypted Backup</button><button class="btn light" id="restoreEncrypted" type="button">Restore Encrypted Backup</button><input class="hidden" id="restoreEncryptedInput" type="file" accept=".enc,application/json"></div><button class="btn" id="resetData" type="button" style="background:#b42318;color:#fff">⚠ Reset Workspace</button><p class="footnote"><b>Destructive action:</b> Downloads an encrypted backup first, then requires the exact confirmation phrase <b>RESET TALHA LABS</b> and a second confirmation. Resets this LabOS workspace data only; it does not delete your admin account or database tables.</p></div><div class="card"><h3>Cloud Version History</h3><p class="muted">The database automatically keeps earlier versions of your workspace. If something is deleted or overwritten by mistake, restore an earlier version here.</p><div class="toolbar"><button class="btn light" id="loadHistory" type="button">Show saved versions</button></div><div id="historyList"></div><p class="footnote" id="historyStatus"></p></div></div></section>
+<section id="page-settings" class="page hidden"><div class="page-head"><div><h1>Settings</h1><p>Laboratory profile and local patient-history controls.</p></div></div><div class="grid two"><div class="card"><h3>Laboratory Profile</h3><form id="labForm"><div class="field"><label>Laboratory name</label><input name="name"></div><div class="field"><label>Phone</label><input name="phone"></div><div class="field"><label>Address</label><textarea name="address"></textarea></div><button class="btn">Save Profile</button></form></div><div class="card"><h3>Recent Patient History</h3><p class="muted">Only the 3 newest patients and their linked orders remain in this browser. Older patient records are removed automatically as new patients are added. No MEGA, Google Drive, or cloud patient-data storage is connected.</p><div id="localHistorySummary" class="pill green">Browser-only · 3-patient limit</div><button class="btn outline small" id="clearLocalPatients" type="button" style="margin-top:12px">Clear patient history</button><p class="footnote">This clears patient and order records from this browser only. Catalogue, rate lists and laboratory profile remain.</p></div></div></section>
 </div></main></div>
-<dialog id="passDialog"><h3>Backup passphrase</h3><p class="muted" id="passMessage"></p><div class="field"><label for="passOne">Passphrase</label><input id="passOne" type="password" autocomplete="off"></div><div class="field hidden" id="passTwoWrap"><label for="passTwo">Confirm passphrase</label><input id="passTwo" type="password" autocomplete="off"></div><div class="login-error" id="passError" role="alert"></div><div class="actions" style="margin-top:8px"><button class="btn" id="passOk" type="button">Continue</button><button class="btn outline" id="passCancel" type="button">Cancel</button></div></dialog>
 <div id="toast" class="toast hidden"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.0"></script>
 <script>
@@ -123,16 +122,17 @@ const SUPABASE_URL='https://kpeoefbdlqkdmceiwbzr.supabase.co';
 const SUPABASE_KEY='sb_publishable_4CPw5wGHNqNcEKBLSQ_e8w_n3mxS2YC';
 const ADMIN_EMAIL='ahmedcottage@gmail.com';
 const supabaseClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+const LOCAL_DB_KEY='talha-labos-local-v2';
 function save(){
  renderAll();
- if(!currentUser)return;
- const snapshot=JSON.parse(JSON.stringify(db));
- pendingSaves++;
- saveChain=saveChain.then(async()=>{
-   const {error}=await supabaseClient.from('labos_workspace').upsert({id:true,payload:snapshot,updated_by:currentUser.id,updated_at:new Date().toISOString()},{onConflict:'id'});
-   if(error)throw error;
-   saveFailed=false;
- }).catch(error=>{saveFailed=true;console.error('LabOS cloud save failed',error);toast('Cloud save failed. Check connection before leaving this page.')}).finally(()=>{pendingSaves--});
+ try{localStorage.setItem(LOCAL_DB_KEY,JSON.stringify(db));saveFailed=false}
+ catch(error){saveFailed=true;console.error('Local LabOS save failed',error);toast('Browser storage is full or unavailable. Export is not connected; clear older local records.')}
+}
+function keepRecentThreePatients(){
+ const newest=db.patients.slice().sort((a,b)=>(b.created||'').localeCompare(a.created||'')).slice(0,3);
+ const keepIds=new Set(newest.map(p=>p.id));
+ db.patients=newest;
+ db.orders=db.orders.filter(o=>keepIds.has(o.patientId));
 }
 window.addEventListener('beforeunload',e=>{if(pendingSaves>0||saveFailed){e.preventDefault();e.returnValue=''}});
 function clearScreen(){
@@ -140,7 +140,7 @@ function clearScreen(){
  document.querySelectorAll('#appShell form').forEach(f=>f.reset());
  document.getElementById('orderDate').value=new Date().toISOString().slice(0,10);
  document.getElementById('reportPreview').innerHTML='<div class="empty">Select an order to preview its report.</div>';
- document.getElementById('historyList').innerHTML='';document.getElementById('historyStatus').textContent='';
+ 
  renderAll();
 }
 async function endSession(message){
@@ -165,15 +165,13 @@ async function openWorkspace(session){
    throw new Error('This account is not authorized for TALHA LABS LabOS.');
  }
  currentUser=user;
- const {data:row,error:readError}=await supabaseClient.from('labos_workspace').select('payload').eq('id',true).maybeSingle();
- if(readError)throw readError;
- db=row?.payload?{...structuredClone(seed),...row.payload}:structuredClone(seed);
+ try{const local=localStorage.getItem(LOCAL_DB_KEY);db=local?{...structuredClone(seed),...JSON.parse(local)}:structuredClone(seed);keepRecentThreePatients();}catch(storageError){console.warn('Local data unavailable; starting with an empty workspace.',storageError);db=structuredClone(seed);}
  document.getElementById('loginGate').style.display='none';
  document.getElementById('appShell').style.display='grid';
  document.getElementById('adminEmail').value=ADMIN_EMAIL;
  renderAll();
  armIdle();
- if(!row)save();
+ if(!localStorage.getItem(LOCAL_DB_KEY))save();
 }
 async function bootLabOS(){
  try{
@@ -239,20 +237,20 @@ function patient(id){return db.patients.find(p=>p.id===id)}
 function testsOf(o){return o.items.map(i=>db.tests.find(t=>t.id===i.testId)||i)}
 function renderAll(){renderDash();renderPatients();renderOrders();renderTests();renderResults();renderReports();renderBills();renderRates();renderDesign();renderSettings()}
 function renderDash(){const pending=db.orders.filter(o=>o.items.some(i=>!i.result)).length;document.getElementById('statPatients').textContent=db.patients.length;document.getElementById('statOrders').textContent=db.orders.length;document.getElementById('statPending').textContent=pending;document.getElementById('statBalance').textContent=money(db.orders.reduce((a,o)=>a+Math.max(0,o.total-o.paid),0));document.getElementById('recentOrders').innerHTML=db.orders.slice(-6).reverse().map(o=>'<div style="display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid #edf0ed"><div><b>'+esc(o.code)+'</b><br><small class="muted">'+esc(patient(o.patientId)?.name||'Patient')+'</small></div><div class="right">'+money(o.total)+'<br><span class="pill '+(o.items.every(i=>i.result)?'green':'amber')+'">'+(o.items.every(i=>i.result)?'Results entered':'Pending')+'</span></div></div>').join('')||'<div class="empty">No orders yet. Create your first order.</div>'}
-document.getElementById('patientForm').onsubmit=e=>{e.preventDefault();const f=new FormData(e.target),p={id:id('P'),code:'TL-P-'+String(db.patients.length+1).padStart(5,'0'),name:f.get('name').trim(),phone:f.get('phone'),age:f.get('age'),gender:f.get('gender'),doctor:f.get('doctor'),reference:f.get('reference'),notes:f.get('notes'),created:new Date().toISOString()};db.patients.push(p);e.target.reset();save();toast('Patient saved: '+p.code)};
+document.getElementById('patientForm').onsubmit=e=>{e.preventDefault();const f=new FormData(e.target),p={id:id('P'),code:'TL-P-'+String(db.patients.length+1).padStart(5,'0'),name:f.get('name').trim(),phone:f.get('phone'),age:f.get('age'),gender:f.get('gender'),doctor:f.get('doctor'),reference:f.get('reference'),notes:f.get('notes'),created:new Date().toISOString()};db.patients.push(p);keepRecentThreePatients();e.target.reset();save();toast('Patient saved locally: '+p.code+' · recent history keeps 3 patients')};
 function renderPatients(){const q=(document.getElementById('patientSearch')?.value||'').toLowerCase();document.getElementById('patientList').innerHTML=db.patients.filter(p=>(p.name+' '+p.code+' '+p.phone).toLowerCase().includes(q)).map(p=>'<div style="padding:11px 0;border-bottom:1px solid #edf0ed"><b>'+esc(p.name)+'</b> <span class="pill">'+esc(p.code)+'</span><div class="muted">'+esc([p.age,p.gender,p.phone].filter(Boolean).join(' · '))+'</div><div class="muted">Ref: '+esc(p.doctor||'—')+'</div></div>').join('')||'<div class="empty">No patient records found.</div>';document.getElementById('orderPatient').innerHTML='<option value="">Select patient</option>'+db.patients.map(p=>'<option value="'+p.id+'">'+esc(p.code+' — '+p.name)+'</option>').join('')}
 document.getElementById('patientSearch').oninput=renderPatients;
 document.getElementById('orderDate').value=new Date().toISOString().slice(0,10);
 function renderOrders(){document.getElementById('testChecks').innerHTML=db.tests.map(t=>'<label class="check"><input type="checkbox" value="'+t.id+'"> <span>'+esc(t.name)+'<br><small class="muted">'+esc(t.department)+' · '+money(t.price)+'</small></span></label>').join('')||'<div class="empty">Add tests in Test Catalogue first.</div>';document.getElementById('orderRate').innerHTML=db.rates.map(r=>'<option value="'+r.id+'">'+esc(r.name)+'</option>').join('');const q=(document.getElementById('orderSearch')?.value||'').toLowerCase();document.getElementById('orderList').innerHTML=db.orders.filter(o=>(o.code+' '+(patient(o.patientId)?.name||'')).toLowerCase().includes(q)).slice().reverse().map(o=>'<div style="padding:11px 0;border-bottom:1px solid #edf0ed"><b>'+esc(o.code)+'</b> · '+esc(patient(o.patientId)?.name||'Unknown')+'<div class="muted">'+o.items.length+' tests · '+money(o.total)+' · '+(o.items.every(i=>i.result)?'Results entered':'Pending results')+'</div><div class="actions" style="margin-top:7px"><button class="btn light small" onclick="goReport(\''+o.id+'\')">Report</button><button class="btn outline small" onclick="showBill(\''+o.id+'\')">Invoice</button></div></div>').join('')||'<div class="empty">No orders match.</div>'}
 document.getElementById('orderSearch').oninput=renderOrders;
-document.getElementById('orderForm').onsubmit=e=>{e.preventDefault();const f=new FormData(e.target),chosen=[...document.querySelectorAll('#testChecks input:checked')].map(x=>x.value);if(!chosen.length)return toast('Select at least one test');const rate=db.rates.find(r=>r.id===f.get('rate'));const items=chosen.map(tid=>{const t=db.tests.find(t=>t.id===tid);const override=rate?.prices?.[tid];return {testId:tid,name:t.name,department:t.department,price:Number(override??t.price),unit:t.unit,range:t.range,comment:t.comment,result:'',flag:''}});const extra=Number(f.get('extra')||0),subtotal=items.reduce((a,x)=>a+x.price,0)+extra,discount=Number(f.get('discount')||0),total=Math.max(0,subtotal-discount),paid=Math.min(total,Number(f.get('paid')||0));const o={id:id('O'),code:'TL-'+new Date().toISOString().slice(0,10).replaceAll('-','')+'-'+String(db.orders.length+1).padStart(4,'0'),patientId:f.get('patientId'),date:f.get('date'),rate:rate?.name||'Standard',items,extra,discount,total,paid,created:new Date().toISOString()};db.orders.push(o);e.target.reset();document.getElementById('orderDate').value=new Date().toISOString().slice(0,10);save();toast('Order created: '+o.code)};
+document.getElementById('orderForm').onsubmit=e=>{e.preventDefault();const f=new FormData(e.target),chosen=[...document.querySelectorAll('#testChecks input:checked')].map(x=>x.value);if(!chosen.length)return toast('Select at least one test');const rate=db.rates.find(r=>r.id===f.get('rate'));const items=chosen.map(tid=>{const t=db.tests.find(t=>t.id===tid);const override=rate?.prices?.[tid];return {testId:tid,name:t.name,department:t.department,price:Number(override??t.price),unit:t.unit,range:t.range,comment:t.comment,result:'',flag:''}});const extra=Number(f.get('extra')||0),subtotal=items.reduce((a,x)=>a+x.price,0)+extra,discount=Number(f.get('discount')||0),total=Math.max(0,subtotal-discount),paid=Math.min(total,Number(f.get('paid')||0));const o={id:id('O'),code:'TL-'+new Date().toISOString().slice(0,10).replaceAll('-','')+'-'+String(db.orders.length+1).padStart(4,'0'),patientId:f.get('patientId'),date:f.get('date'),rate:rate?.name||'Standard',items,extra,discount,total,paid,created:new Date().toISOString()};db.orders.push(o);keepRecentThreePatients();e.target.reset();document.getElementById('orderDate').value=new Date().toISOString().slice(0,10);save();toast('Order saved in this browser: '+o.code)};
 function renderTests(){const q=(document.getElementById('testSearch')?.value||'').toLowerCase();document.getElementById('testList').innerHTML=db.tests.filter(t=>(t.name+' '+t.department).toLowerCase().includes(q)).map(t=>'<div style="padding:11px 0;border-bottom:1px solid #edf0ed"><b>'+esc(t.name)+'</b><div class="muted">'+esc(t.department)+' · '+money(t.price)+' · '+esc(t.range||'No range set')+'</div><div class="actions" style="margin-top:6px"><button class="btn light small" onclick="editTest(\''+t.id+'\')">Edit</button><button class="btn outline small" onclick="deleteTest(\''+t.id+'\')">Delete</button></div></div>').join('')||'<div class="empty">No tests found.</div>'}
 document.getElementById('testSearch').oninput=renderTests;
 document.getElementById('testForm').onsubmit=e=>{e.preventDefault();const f=new FormData(e.target),tid=f.get('id'),t={id:tid||id('T'),name:f.get('name').trim(),department:f.get('department'),price:Number(f.get('price')||0),unit:f.get('unit'),range:f.get('range'),comment:f.get('comment')};if(tid)db.tests=db.tests.map(x=>x.id===tid?t:x);else db.tests.push(t);e.target.reset();save();toast('Test catalogue saved')};
 function editTest(tid){const t=db.tests.find(x=>x.id===tid),f=document.getElementById('testForm');Object.entries(t).forEach(([k,v])=>{if(f.elements[k])f.elements[k].value=v});go('tests')}
 function deleteTest(tid){if(!confirm('Delete this test from the catalogue? Existing orders retain their saved test details.'))return;db.tests=db.tests.filter(t=>t.id!==tid);save()}
 function renderResults(){document.getElementById('resultOrders').innerHTML=db.orders.slice().reverse().map(o=>'<div style="padding:14px 0;border-bottom:1px solid #edf0ed"><div style="display:flex;justify-content:space-between;gap:10px"><div><b>'+esc(o.code)+' — '+esc(patient(o.patientId)?.name||'Patient')+'</b><div class="muted">'+esc(o.date)+'</div></div><span class="pill '+(o.items.every(i=>i.result)?'green':'amber')+'">'+(o.items.every(i=>i.result)?'Entered':'In progress')+'</span></div>'+o.items.map((it,idx)=>'<div class="form-grid" style="margin-top:10px"><div class="field"><label>'+esc(it.name)+' · '+esc(it.unit||'Result')+'</label><input id="res-'+o.id+'-'+idx+'" value="'+esc(it.result||'')+'" placeholder="Enter result"></div><div class="field"><label>Flag / comment</label><input id="flag-'+o.id+'-'+idx+'" value="'+esc(it.flag||'')+'" placeholder="e.g. High / Low / Within range"></div></div>').join('')+'<button class="btn small" onclick="saveResults(\''+o.id+'\')">Save result drafts</button></div>').join('')||'<div class="empty">No orders to process.</div>'}
-function saveResults(oid){const o=db.orders.find(x=>x.id===oid);o.items.forEach((it,i)=>{it.result=document.getElementById('res-'+oid+'-'+i).value;it.flag=document.getElementById('flag-'+oid+'-'+i).value});save();toast('Result drafts saved to the cloud workspace. Independent professional verification is required before release.')}
+function saveResults(oid){const o=db.orders.find(x=>x.id===oid);o.items.forEach((it,i)=>{it.result=document.getElementById('res-'+oid+'-'+i).value;it.flag=document.getElementById('flag-'+oid+'-'+i).value});save();toast('Result drafts saved to the browser storage. Independent professional verification is required before release.')}
 function renderReports(){const q=(document.getElementById('reportSearch')?.value||'').toLowerCase();document.getElementById('reportList').innerHTML=db.orders.filter(o=>(o.code+' '+(patient(o.patientId)?.name||'')).toLowerCase().includes(q)).slice().reverse().map(o=>'<div style="padding:11px 0;border-bottom:1px solid #edf0ed"><b>'+esc(o.code)+'</b><div class="muted">'+esc(patient(o.patientId)?.name||'Patient')+' · '+o.items.filter(i=>i.result).length+'/'+o.items.length+' results entered</div><button class="btn light small" style="margin-top:6px" onclick="goReport(\''+o.id+'\')">Preview report</button></div>').join('')||'<div class="empty">No reports found.</div>'}
 document.getElementById('reportSearch').oninput=renderReports;
 function goReport(oid){go('reports');selectedReport=oid;const o=db.orders.find(x=>x.id===oid),p=patient(o.patientId),d=db.design;const rows=o.items.map(it=>'<tr><td>'+esc(it.name)+'</td><td>'+esc(it.result||'Pending')+'</td><td>'+esc(it.unit||'')+'</td><td>'+esc(it.range||'—')+'</td><td>'+esc(it.flag||'')+'</td></tr>').join('');document.getElementById('reportPreview').innerHTML='<div class="report-brand"><div><h2 style="color:'+esc(d.color)+'">'+esc(db.lab.name)+'</h2><small>'+esc(db.lab.address)+'<br>'+esc(db.lab.phone)+'</small></div><div class="right"><b>'+esc(d.title)+'</b><br><small>Order: '+esc(o.code)+'<br>Date: '+esc(o.date)+'</small></div></div><p><b>Patient:</b> '+esc(p?.name||'')+' &nbsp; <b>Age:</b> '+esc(p?.age||'—')+' &nbsp; <b>Gender:</b> '+esc(p?.gender||'—')+'<br><b>Ref. Doctor:</b> '+esc(p?.doctor||'—')+'</p><table class="report-table"><thead><tr><th>Test</th><th>Result</th><th>Unit</th><th>Reference range</th><th>Remarks</th></tr></thead><tbody>'+rows+'</tbody></table><p class="footnote">'+o.items.map(i=>i.comment?esc(i.name+': '+i.comment):'').filter(Boolean).join('<br>')+'</p><div class="footer-sign"><span>'+esc(d.header)+'</span><span>Authorized signature: __________________</span></div><p class="footnote">'+esc(d.footer)+'</p>'}
@@ -269,109 +267,15 @@ function renderDesign(){const f=document.getElementById('designForm');if(!f)retu
 document.getElementById('labForm').onsubmit=e=>{e.preventDefault();const f=new FormData(e.target);db.lab={name:f.get('name'),phone:f.get('phone'),address:f.get('address')};save();toast('Laboratory profile saved')}
 function renderSettings(){const f=document.getElementById('labForm');if(f)Object.entries(db.lab).forEach(([k,v])=>{if(f.elements[k])f.elements[k].value=v})}
 
-/* ---------- Encrypted backups (AES-256-GCM, key derived from your passphrase in the browser) ---------- */
-function b64bytes(bytes){let out='';for(const b of bytes)out+=String.fromCharCode(b);return btoa(out)}
-function unb64(value){return Uint8Array.from(atob(value),x=>x.charCodeAt(0))}
-async function deriveBackupKey(pass,salt){const material=await crypto.subtle.importKey('raw',new TextEncoder().encode(pass),'PBKDF2',false,['deriveKey']);return crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:310000,hash:'SHA-256'},material,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])}
-async function makeEncryptedBackup(snapshot,pass){const salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12)),key=await deriveBackupKey(pass,salt),plain=new TextEncoder().encode(JSON.stringify({schema:'talha-labos-backup-v1',createdAt:new Date().toISOString(),workspace:snapshot})),cipher=await crypto.subtle.encrypt({name:'AES-GCM',iv},key,plain);return JSON.stringify({format:'TALHA-LABS-ENCRYPTED-BACKUP',version:1,algorithm:'AES-GCM',kdf:'PBKDF2-SHA256-310000',salt:b64bytes(salt),iv:b64bytes(iv),ciphertext:b64bytes(new Uint8Array(cipher))})}
-function askPassphrase(message,isNew){return new Promise(resolve=>{
- const dlg=document.getElementById('passDialog'),p1=document.getElementById('passOne'),p2=document.getElementById('passTwo'),err=document.getElementById('passError'),ok=document.getElementById('passOk'),cancel=document.getElementById('passCancel');
- let value=null;
- document.getElementById('passMessage').textContent=message;
- document.getElementById('passTwoWrap').classList.toggle('hidden',!isNew);
- p1.value='';p2.value='';err.textContent='';
- ok.onclick=()=>{
-  if(isNew&&p1.value.length<12){err.textContent='Use at least 12 characters.';return}
-  if(!p1.value){err.textContent='Enter the passphrase.';return}
-  if(isNew&&p1.value!==p2.value){err.textContent='The passphrases do not match.';return}
-  value=p1.value;dlg.close();
- };
- cancel.onclick=()=>dlg.close();
- dlg.onclose=()=>{p1.value='';p2.value='';ok.onclick=null;cancel.onclick=null;dlg.onclose=null;resolve(value)};
- dlg.showModal();p1.focus();
-})}
-async function downloadEncryptedBackup(snapshot,filename,message){
- const pass=await askPassphrase(message,true);
- if(!pass)return false;
- const content=await makeEncryptedBackup(snapshot,pass),blob=new Blob([content],{type:'application/octet-stream'}),url=URL.createObjectURL(blob),a=document.createElement('a');
- a.href=url;a.download=filename;document.body.appendChild(a);a.click();a.remove();
- setTimeout(()=>URL.revokeObjectURL(url),30000);
- return true;
-}
-document.getElementById('exportEncrypted').onclick=async()=>{
- try{
-  await saveChain;
-  const done=await downloadEncryptedBackup(db,'talha-labos-encrypted-backup-'+new Date().toISOString().slice(0,10)+'.enc','Choose a passphrase to lock this backup (12+ characters). It is never stored anywhere. If you forget it, the backup cannot be opened.');
-  if(done)toast('Encrypted backup downloaded');
- }catch(err){console.error(err);toast('Backup failed. Please try again.')}
+document.getElementById('clearLocalPatients').onclick=()=>{
+ if(!confirm('Clear the recent patient history and related orders from this browser?'))return;
+ db.patients=[];db.orders=[];selectedReport=null;save();renderAll();toast('Local patient history cleared');
 };
-document.getElementById('restoreEncrypted').onclick=()=>document.getElementById('restoreEncryptedInput').click();
-document.getElementById('restoreEncryptedInput').onchange=async ev=>{
- const file=ev.target.files?.[0];if(!file)return;
- try{
-  const env=JSON.parse(await file.text());
-  if(env.format!=='TALHA-LABS-ENCRYPTED-BACKUP')throw Error('Unsupported backup');
-  const pass=await askPassphrase('Enter the passphrase for this backup.',false);
-  if(!pass)return;
-  const key=await deriveBackupKey(pass,unb64(env.salt)),plain=await crypto.subtle.decrypt({name:'AES-GCM',iv:unb64(env.iv)},key,unb64(env.ciphertext)),data=JSON.parse(new TextDecoder().decode(plain));
-  if(data.schema!=='talha-labos-backup-v1'||!data.workspace?.patients||!data.workspace?.orders||!data.workspace?.tests)throw Error('Invalid backup');
-  if(!confirm('Restore this backup (created '+new Date(data.createdAt).toLocaleString()+') and replace the current LabOS workspace?'))return;
-  db={...structuredClone(seed),...data.workspace};save();toast('Encrypted backup restored');
- }catch(err){toast('Restore failed: wrong passphrase or invalid file.')}
- finally{ev.target.value=''}
-};
-
-/* ---------- Cloud version history (kept by the database; see supabase/migrations/202612020001) ---------- */
-async function loadHistory(){
- const status=document.getElementById('historyStatus'),list=document.getElementById('historyList');
- status.textContent='Loading saved versions…';
- try{
-  const {data,error}=await supabaseClient.from('labos_workspace_history').select('id,saved_at,patient_count,order_count').order('saved_at',{ascending:false}).limit(30);
-  if(error)throw error;
-  list.innerHTML=data.length?data.map(v=>'<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid #edf0ed"><div><b>'+esc(new Date(v.saved_at).toLocaleString())+'</b><br><small class="muted">'+Number(v.patient_count)+' patients · '+Number(v.order_count)+' orders</small></div><button class="btn light small" type="button" data-restore="'+Number(v.id)+'">Restore</button></div>').join(''):'<div class="empty">No earlier versions saved yet.</div>';
-  status.textContent='Showing the latest '+data.length+' saved versions. Restoring replaces the current workspace.';
- }catch(err){
-  console.error(err);list.innerHTML='';
-  status.textContent='Version history is not available yet. Run the history migration once in Supabase (see LABOS_STORAGE_SECURITY.md).';
- }
+function renderSettings(){
+ const f=document.getElementById('labForm');
+ if(f)Object.entries(db.lab).forEach(([k,v])=>{if(f.elements[k])f.elements[k].value=v});
+ const summary=document.getElementById('localHistorySummary');
+ if(summary)summary.textContent='Browser-only · '+db.patients.length+'/3 recent patients';
 }
-async function restoreVersion(vid){
- const status=document.getElementById('historyStatus');
- try{
-  const {data,error}=await supabaseClient.from('labos_workspace_history').select('saved_at,payload').eq('id',vid).single();
-  if(error)throw error;
-  if(!data.payload?.patients||!data.payload?.orders||!data.payload?.tests)throw Error('This saved version is not valid.');
-  if(!confirm('Restore the version saved on '+new Date(data.saved_at).toLocaleString()+'? It will replace the current workspace.'))return;
-  await saveChain;
-  db={...structuredClone(seed),...data.payload};save();toast('Earlier version restored');
- }catch(err){console.error(err);status.textContent=err.message||'Restore failed.'}
-}
-document.getElementById('loadHistory').onclick=loadHistory;
-document.getElementById('historyList').onclick=e=>{const b=e.target.closest('[data-restore]');if(b)restoreVersion(b.dataset.restore)};
-
-document.getElementById('resetData').onclick=async()=>{
- const button=document.getElementById('resetData');
- if(button.disabled)return;
- const phrase='RESET TALHA LABS';
- try{
-  button.disabled=true;button.textContent='Preparing secure reset…';
-  const {data:authData,error:authError}=await supabaseClient.auth.getUser();
-  if(authError||!authData.user)throw authError||new Error('Please sign in again.');
-  if((authData.user.email||'').toLowerCase()!==ADMIN_EMAIL||authData.user.app_metadata?.lab_role!=='admin')throw new Error('Only the approved TALHA LABS administrator can reset this workspace.');
-  await saveChain;
-  const saved=await downloadEncryptedBackup(db,'talha-labos-pre-reset-backup-'+new Date().toISOString().slice(0,10)+'.enc','Before resetting, an encrypted backup of the current workspace will be downloaded. Choose a passphrase for it (12+ characters).');
-  if(!saved){toast('Reset cancelled. Your workspace was not changed.');return;}
-  const typed=prompt('The encrypted backup download has been started. This will replace the entire current LabOS workspace (patients, orders, results, rate lists and settings) with the original empty starter workspace.\n\nTo continue, type exactly: '+phrase);
-  if(typed!==phrase){toast('Reset cancelled. Your workspace was not changed.');return;}
-  if(!confirm('FINAL WARNING: This reset cannot be undone from the dashboard. Confirm that you saved the downloaded backup and want to reset the workspace now.')){toast('Reset cancelled. Your workspace was not changed.');return;}
-  button.textContent='Resetting workspace…';
-  const next=structuredClone(seed);
-  const {error:writeError}=await supabaseClient.from('labos_workspace').upsert({id:true,payload:next,updated_by:authData.user.id,updated_at:new Date().toISOString()},{onConflict:'id'});
-  if(writeError)throw writeError;
-  db=next;selectedReport=null;renderAll();
-  toast('Workspace reset complete. The encrypted pre-reset backup was downloaded.');
- }catch(error){console.error('LabOS workspace reset failed',error);toast(error.message||'Workspace reset failed. Existing workspace was kept.');}
- finally{button.disabled=false;button.textContent='⚠ Reset Workspace';}
-};
 bootLabOS();
 </script></body></html>
