@@ -244,7 +244,8 @@ async function openWorkspace(session){
    throw new Error('This account is not authorized for TALHA LABS LabOS.');
  }
  currentUser=user;
- try{const local=localStorage.getItem(LOCAL_DB_KEY);db=local?{...structuredClone(seed),...JSON.parse(local)}:structuredClone(seed);}catch(storageError){console.warn('Local cache unavailable; starting with a clean workspace.',storageError);db=structuredClone(seed);}
+ let hasLocalWorkspace=false;
+ try{const local=localStorage.getItem(LOCAL_DB_KEY);hasLocalWorkspace=Boolean(local);db=local?{...structuredClone(seed),...JSON.parse(local)}:structuredClone(seed);}catch(storageError){console.warn('Local cache unavailable; starting with a clean workspace.',storageError);db=structuredClone(seed);}
  document.getElementById('loginGate').style.display='none';
  document.getElementById('appShell').style.display='grid';
  document.getElementById('adminEmail').value=ADMIN_EMAIL;
@@ -256,9 +257,11 @@ async function openWorkspace(session){
    db={...structuredClone(seed),...cloud.payload};
    localStorage.setItem(LOCAL_DB_KEY,JSON.stringify(db));
    setCloudStatus('CLOUD CONNECTED');
-  }else{
-   setCloudStatus('INITIAL CLOUD SAVE');
+  }else if(hasLocalWorkspace){
+   setCloudStatus('MIGRATING LOCAL DATA');
    save();
+  }else{
+   setCloudStatus('CLOUD READY · NEW');
   }
   renderAll();
  }catch(syncError){
