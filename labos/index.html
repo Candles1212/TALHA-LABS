@@ -72,8 +72,10 @@
 </style><style>
 /* Fix mobile shell: JavaScript sets display:grid inline after login. */
 @media (max-width: 680px) {
+  /* Keep the shell hidden until authenticated; once JS sets display:grid, use a single-column mobile layout. */
   #appShell{width:100%;max-width:100%;min-width:0}
-  #appShell>.main{display:block;width:100%;max-width:100%;min-width:0;margin:0}
+  #appShell[style*="display: grid"]{display:grid!important;grid-template-columns:minmax(0,1fr)!important}
+  #appShell[style*="display: grid"]>.main{display:block;grid-column:1;width:100%;max-width:100%;min-width:0;margin:0}
   #appShell>.side{position:fixed;display:flex;width:min(84vw,300px);max-width:300px;inset:0 auto 0 0;z-index:50}
   #appShell .top{width:100%;max-width:100%;min-width:0}
   #appShell .content{width:100%;max-width:100%;min-width:0;margin:0}
