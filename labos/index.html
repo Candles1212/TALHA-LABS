@@ -160,11 +160,11 @@ body{background:radial-gradient(ellipse at 85% -8%,#dff5e8 0,transparent 34%),li
 <button data-page="tests"><span>⚗</span>Test Catalogue</button><button data-page="results"><span>⌁</span>Result Entry</button>
 <button data-page="reports"><span>▧</span>Reports & Printing</button><button data-page="billing"><span>₨</span>Billing</button>
 <button data-page="rates"><span>≋</span>Rate Lists</button><button data-page="design"><span>✎</span>Report Design</button><button data-page="settings"><span>⚙</span>Settings</button>
-</nav><div class="side-foot">TALHA LABS LabOS<br>Private administrator workspace<br>Browser-only patient records</div></aside>
-<main class="main"><header class="top"><div class="top-right"><button class="btn light menu" id="menuBtn">☰</button><div><strong id="topTitle">Dashboard</strong><br><small>Clinical Laboratory System</small></div></div><div class="top-right"><button class="btn outline small" id="logoutBtn" type="button">Sign out</button><span class="pill secure-pill">LOCAL DATA</span><div class="avatar">TL</div></div></header>
+</nav><div class="side-foot">TALHA LABS LabOS<br>Private administrator workspace<br>Cloud-backed patient records</div></aside>
+<main class="main"><header class="top"><div class="top-right"><button class="btn light menu" id="menuBtn">☰</button><div><strong id="topTitle">Dashboard</strong><br><small>Clinical Laboratory System</small></div></div><div class="top-right"><button class="btn outline small" id="logoutBtn" type="button">Sign out</button><span class="pill secure-pill" id="cloudSyncBadge">CLOUD SYNC</span><div class="avatar">TL</div></div></header>
 <div class="content"><div class="notice"><b>Local workspace</b> · Latest 3 patients · Results require authorized review before release.</div>
 <section id="page-dashboard" class="page"><div class="page-head"><div><h1>Laboratory Overview</h1><p>Daily activity at a glance.</p></div><button class="btn" onclick="go('orders')">＋ New Test Order</button></div>
-<div class="grid stats"><div class="card"><div class="stat-label">Total Patients</div><div class="stat-value" id="statPatients">0</div><div class="stat-note">Latest 3 patients · browser only</div></div><div class="card"><div class="stat-label">Total Orders</div><div class="stat-value" id="statOrders">0</div><div class="stat-note">Orders for recent patients</div></div><div class="card"><div class="stat-label">Pending Results</div><div class="stat-value" id="statPending">0</div><div class="stat-note">Awaiting result entry</div></div><div class="card"><div class="stat-label">Outstanding Balance</div><div class="stat-value" id="statBalance">PKR 0</div><div class="stat-note">Unpaid order balance</div></div></div>
+<div class="grid stats"><div class="card"><div class="stat-label">Total Patients</div><div class="stat-value" id="statPatients">0</div><div class="stat-note">Complete patient history · cloud database</div></div><div class="card"><div class="stat-label">Total Orders</div><div class="stat-value" id="statOrders">0</div><div class="stat-note">Orders for recent patients</div></div><div class="card"><div class="stat-label">Pending Results</div><div class="stat-value" id="statPending">0</div><div class="stat-note">Awaiting result entry</div></div><div class="card"><div class="stat-label">Outstanding Balance</div><div class="stat-value" id="statBalance">PKR 0</div><div class="stat-note">Unpaid order balance</div></div></div>
 <div class="grid two"><div class="card"><h3>Recent Test Orders</h3><div id="recentOrders"></div></div><div class="card"><h3>Quick Actions</h3><div class="grid"><button class="btn light" onclick="go('patients')">Register a patient</button><button class="btn light" onclick="go('orders')">Create test order</button><button class="btn light" onclick="go('results')">Enter test results</button><button class="btn light" onclick="go('reports')">Find & print report</button></div></div></div></section>
 <section id="page-patients" class="page hidden"><div class="page-head"><div><h1>Patient Management</h1><p>Register and search patient records.</p></div></div><div class="grid two"><div class="card"><h3>Patient Registration</h3><form id="patientForm"><div class="form-grid"><div class="field"><label>Patient name *</label><input name="name" required></div><div class="field"><label>Phone</label><input name="phone" inputmode="tel"></div><div class="field"><label>Age</label><input name="age" type="number" min="0" max="120"></div><div class="field"><label>Gender</label><select name="gender"><option value="">Select</option><option>Male</option><option>Female</option><option>Other</option></select></div><div class="field"><label>Referring doctor</label><input name="doctor"></div><div class="field"><label>Patient reference</label><input name="reference" placeholder="Optional"></div><div class="field wide"><label>Notes</label><textarea name="notes"></textarea></div></div><button class="btn">Save Patient</button></form></div><div class="card"><h3>Patient Directory</h3><input class="search" id="patientSearch" placeholder="Search name, ID or phone"><div id="patientList" style="margin-top:13px"></div></div></div></section>
 <section id="page-orders" class="page hidden"><div class="page-head"><div><h1>Test Orders</h1><p>Create orders, select tests and prepare bills.</p></div></div><div class="grid two"><div class="card"><h3>Create New Order</h3><form id="orderForm"><div class="field"><label>Patient *</label><select name="patientId" id="orderPatient" required></select></div><div class="field"><label>Order date</label><input name="date" type="date" id="orderDate"></div><div class="field"><label>Rate list</label><select id="orderRate" name="rate"></select></div><div class="field"><label>Select tests *</label><div class="checklist" id="testChecks"></div></div><div class="field"><label>Additional service / charge</label><input name="extra" placeholder="e.g. Home collection"></div><div class="field"><label>Discount (PKR)</label><input name="discount" type="number" min="0" value="0"></div><div class="field"><label>Amount received (PKR)</label><input name="paid" type="number" min="0" value="0"></div><button class="btn">Save Order & Bill</button></form></div><div class="card"><h3>Order Register</h3><input class="search" id="orderSearch" placeholder="Search order, patient or test"><div id="orderList" style="margin-top:13px"></div></div></div></section>
@@ -174,7 +174,7 @@ body{background:radial-gradient(ellipse at 85% -8%,#dff5e8 0,transparent 34%),li
 <section id="page-billing" class="page hidden"><div class="page-head"><div><h1>Billing & Payments</h1><p>Order invoices, payments and outstanding balances.</p></div></div><div class="card"><div class="toolbar"><input class="search" id="billSearch" placeholder="Search invoice or patient"></div><div id="billList"></div></div></section>
 <section id="page-rates" class="page hidden"><div class="page-head"><div><h1>Multiple Rate Lists</h1><p>Maintain separate price lists. Confirm all prices with the laboratory before live use.</p></div></div><div class="grid two"><div class="card"><h3>Create Rate List</h3><form id="rateForm"><div class="field"><label>Rate list name *</label><input name="name" required placeholder="e.g. Standard / Doctor Referral"></div><button class="btn">Create Rate List</button></form><p class="footnote">Each list can override catalogue prices per test. Default list is Standard.</p></div><div class="card"><h3>Rate Lists</h3><div id="rateList"></div></div></div></section>
 <section id="page-design" class="page hidden"><div class="page-head"><div><h1>Report Design Studio</h1><p>Customize your own TALHA LABS report appearance.</p></div></div><div class="grid two"><div class="card"><h3>Report Layout Settings</h3><form id="designForm"><div class="field"><label>Report title</label><input name="title"></div><div class="field"><label>Accent colour</label><select name="color"><option value="#3536A0">Royal blue</option><option value="#0F8B8D">Teal</option><option value="#6D9E20">Green</option></select></div><div class="field"><label>Header line</label><input name="header" placeholder="Laboratory address / contact"></div><div class="field"><label>Footer line</label><input name="footer" placeholder="Report footer note"></div><div class="field"><label><input type="checkbox" name="showPrevious"> Include previous result column</label></div><button class="btn">Save Design</button></form><p class="footnote">Changes apply to the printed report. Verify lab identity, ranges and authorization details before clinical use.</p></div></div></section>
-<section id="page-settings" class="page hidden"><div class="page-head"><div><h1>Settings</h1><p>Laboratory profile and local patient-history controls.</p></div></div><div class="grid two"><div class="card"><h3>Laboratory Profile</h3><form id="labForm"><div class="field"><label>Laboratory name</label><input name="name"></div><div class="field"><label>Phone</label><input name="phone"></div><div class="field"><label>Address</label><textarea name="address"></textarea></div><button class="btn">Save Profile</button></form></div><div class="card"><h3>Recent Patient History</h3><p class="muted">Only the 3 newest patients and their linked orders remain in this browser. Older patient records are removed automatically as new patients are added. No MEGA, Google Drive, or cloud patient-data storage is connected.</p><div id="localHistorySummary" class="pill green">Browser-only · 3-patient limit</div><button class="btn outline small" id="clearLocalPatients" type="button" style="margin-top:12px">Clear patient history</button><p class="footnote">This clears patient and order records from this browser only. Catalogue, rate lists and laboratory profile remain.</p></div></div></section>
+<section id="page-settings" class="page hidden"><div class="page-head"><div><h1>Settings</h1><p>Laboratory profile and local patient-history controls.</p></div></div><div class="grid two"><div class="card"><h3>Laboratory Profile</h3><form id="labForm"><div class="field"><label>Laboratory name</label><input name="name"></div><div class="field"><label>Phone</label><input name="phone"></div><div class="field"><label>Address</label><textarea name="address"></textarea></div><button class="btn">Save Profile</button></form></div><div class="card"><h3>Recent Patient History</h3><p class="muted">Only the 3 newest patients and their linked orders remain in this browser. Older patient records are removed automatically as new patients are added. No MEGA, Google Drive, or cloud patient-data storage is connected.</p><div id="localHistorySummary" class="pill green">Cloud database · complete history</div><button class="btn outline small" id="clearLocalPatients" type="button" style="margin-top:12px">Clear patient history</button><p class="footnote">This removes only the local cache. Cloud patient records remain safely stored.</p></div></div></section>
 </div></main></div>
 <div id="toast" class="toast hidden"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.0"></script>
@@ -187,17 +187,32 @@ const SUPABASE_KEY='sb_publishable_4CPw5wGHNqNcEKBLSQ_e8w_n3mxS2YC';
 const ADMIN_EMAIL='ahmedcottage@gmail.com';
 const supabaseClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
 const LOCAL_DB_KEY='talha-labos-local-v2';
+async function cloudRequest(method, payload){
+ const {data,error}=await supabaseClient.auth.getSession();
+ if(error||!data.session?.access_token)throw new Error('Your secure session has expired. Please sign in again.');
+ const response=await fetch('/api/labos-storage',{method,headers:{'Authorization':'Bearer '+data.session.access_token,'Content-Type':'application/json'},body:method==='PUT'?JSON.stringify(payload):undefined});
+ const result=await response.json().catch(()=>({error:'Invalid cloud response'}));
+ if(!response.ok)throw new Error(result.error||'Cloud storage request failed.');
+ return result;
+}
+function setCloudStatus(label,failed=false){
+ const badge=document.getElementById('cloudSyncBadge');
+ if(badge){badge.textContent=label;badge.classList.toggle('amber',failed);badge.classList.toggle('green',!failed);}
+}
 function save(){
  renderAll();
- try{localStorage.setItem(LOCAL_DB_KEY,JSON.stringify(db));saveFailed=false}
- catch(error){saveFailed=true;console.error('Local LabOS save failed',error);toast('Browser storage is full or unavailable. Clear older local history to continue.')}
+ try{localStorage.setItem(LOCAL_DB_KEY,JSON.stringify(db));}
+ catch(error){console.error('Local LabOS cache update failed',error);toast('The browser backup could not be updated.');}
+ if(!currentUser)return;
+ pendingSaves++;
+ setCloudStatus('SAVING…');
+ saveChain=saveChain.then(()=>cloudRequest('PUT',db)).then(result=>{
+   saveFailed=false;setCloudStatus('CLOUD SAVED');
+ }).catch(error=>{
+   saveFailed=true;setCloudStatus('SYNC ERROR',true);console.error('LabOS cloud save failed',error);
+ }).finally(()=>{pendingSaves=Math.max(0,pendingSaves-1);});
 }
-function keepRecentThreePatients(){
- const newest=db.patients.slice().sort((a,b)=>(b.created||'').localeCompare(a.created||'')).slice(0,3);
- const keepIds=new Set(newest.map(p=>p.id));
- db.patients=newest;
- db.orders=db.orders.filter(o=>keepIds.has(o.patientId));
-}
+function keepRecentThreePatients(){ /* Cloud workspace retains the complete patient and order history. */ }
 window.addEventListener('beforeunload',e=>{if(pendingSaves>0||saveFailed){e.preventDefault();e.returnValue=''}});
 function clearScreen(){
  db=structuredClone(seed);selectedReport=null;
@@ -229,13 +244,28 @@ async function openWorkspace(session){
    throw new Error('This account is not authorized for TALHA LABS LabOS.');
  }
  currentUser=user;
- try{const local=localStorage.getItem(LOCAL_DB_KEY);db=local?{...structuredClone(seed),...JSON.parse(local)}:structuredClone(seed);keepRecentThreePatients();}catch(storageError){console.warn('Local data unavailable; starting with an empty workspace.',storageError);db=structuredClone(seed);}
+ try{const local=localStorage.getItem(LOCAL_DB_KEY);db=local?{...structuredClone(seed),...JSON.parse(local)}:structuredClone(seed);}catch(storageError){console.warn('Local cache unavailable; starting with a clean workspace.',storageError);db=structuredClone(seed);}
  document.getElementById('loginGate').style.display='none';
  document.getElementById('appShell').style.display='grid';
  document.getElementById('adminEmail').value=ADMIN_EMAIL;
  renderAll();
  armIdle();
- if(!localStorage.getItem(LOCAL_DB_KEY))save();
+ try{
+  const cloud=await cloudRequest('GET');
+  if(cloud.exists&&cloud.payload){
+   db={...structuredClone(seed),...cloud.payload};
+   localStorage.setItem(LOCAL_DB_KEY,JSON.stringify(db));
+   setCloudStatus('CLOUD CONNECTED');
+  }else{
+   setCloudStatus('INITIAL CLOUD SAVE');
+   save();
+  }
+  renderAll();
+ }catch(syncError){
+  setCloudStatus('OFFLINE · LOCAL CACHE',true);
+  console.warn('LabOS cloud initialization failed',syncError);
+  toast('Cloud connection unavailable. Browser cache remains available; check connection before relying on saved records.');
+ }
 }
 async function bootLabOS(){
  try{
@@ -392,7 +422,7 @@ function renderSettings(){
  const f=document.getElementById('labForm');
  if(f)Object.entries(db.lab).forEach(([k,v])=>{if(f.elements[k])f.elements[k].value=v});
  const summary=document.getElementById('localHistorySummary');
- if(summary)summary.textContent='Browser-only · '+db.patients.length+'/3 recent patients';
+ if(summary)summary.textContent='Cloud-backed · '+db.patients.length+' patients';
 }
 bootLabOS();
 </script></body></html>
