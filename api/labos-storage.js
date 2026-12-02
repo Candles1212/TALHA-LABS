@@ -96,6 +96,8 @@ module.exports = async function handler(req, res) {
     );
 
     const patients = db.collection("patients");
+    // Keep the dedicated collection an exact mirror of this workspace so removals sync too.
+    await patients.deleteMany({ workspaceId: "main" });
     if (payload.patients.length) {
       await patients.bulkWrite(payload.patients
         .filter(p => p && typeof p.id === "string" && p.id.length < 160)
@@ -129,7 +131,9 @@ module.exports = async function handler(req, res) {
         }
       });
     }
-    if (resultRows.length) await db.collection("results").bulkWrite(resultRows, { ordered: false });
+    const resultsCollection = db.collection("results");
+    await resultsCollection.deleteMany({ workspaceId: "main" });
+    if (resultRows.length) await resultsCollection.bulkWrite(resultRows, { ordered: false });
 
     await db.collection("audit_logs").insertOne({
       action: "workspace_saved",
