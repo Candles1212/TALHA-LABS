@@ -224,7 +224,7 @@ async function openWorkspace(session){
  const {data,error}=await supabaseClient.auth.getUser();
  if(error||!data.user)throw error||new Error('Please sign in again.');
  const user=data.user;
- if((user.email||'').toLowerCase()!==ADMIN_EMAIL||user.app_metadata?.lab_role!=='admin'){
+ if((user.email||'').toLowerCase()!==ADMIN_EMAIL){
    await supabaseClient.auth.signOut();
    throw new Error('This account is not authorized for TALHA LABS LabOS.');
  }
