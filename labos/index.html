@@ -162,7 +162,7 @@ body{background:radial-gradient(ellipse at 85% -8%,#dff5e8 0,transparent 34%),li
 <button data-page="rates"><span>≋</span>Rate Lists</button><button data-page="design"><span>✎</span>Report Design</button><button data-page="settings"><span>⚙</span>Settings</button>
 </nav><div class="side-foot">TALHA LABS LabOS<br>Private administrator workspace<br>Cloud-backed patient records</div></aside>
 <main class="main"><header class="top"><div class="top-right"><button class="btn light menu" id="menuBtn">☰</button><div><strong id="topTitle">Dashboard</strong><br><small>Clinical Laboratory System</small></div></div><div class="top-right"><button class="btn outline small" id="logoutBtn" type="button">Sign out</button><span class="pill secure-pill" id="cloudSyncBadge">CLOUD SYNC</span><div class="avatar">TL</div></div></header>
-<div class="content"><div class="notice"><b>Local workspace</b> · Latest 3 patients · Results require authorized review before release.</div>
+<div class="content"><div class="notice"><b>Secure cloud workspace</b> · Patient and result records sync to MongoDB after administrator sign-in. Results require authorized review before release.</div>
 <section id="page-dashboard" class="page"><div class="page-head"><div><h1>Laboratory Overview</h1><p>Daily activity at a glance.</p></div><button class="btn" onclick="go('orders')">＋ New Test Order</button></div>
 <div class="grid stats"><div class="card"><div class="stat-label">Total Patients</div><div class="stat-value" id="statPatients">0</div><div class="stat-note">Complete patient history · cloud database</div></div><div class="card"><div class="stat-label">Total Orders</div><div class="stat-value" id="statOrders">0</div><div class="stat-note">Orders for recent patients</div></div><div class="card"><div class="stat-label">Pending Results</div><div class="stat-value" id="statPending">0</div><div class="stat-note">Awaiting result entry</div></div><div class="card"><div class="stat-label">Outstanding Balance</div><div class="stat-value" id="statBalance">PKR 0</div><div class="stat-note">Unpaid order balance</div></div></div>
 <div class="grid two"><div class="card"><h3>Recent Test Orders</h3><div id="recentOrders"></div></div><div class="card"><h3>Quick Actions</h3><div class="grid"><button class="btn light" onclick="go('patients')">Register a patient</button><button class="btn light" onclick="go('orders')">Create test order</button><button class="btn light" onclick="go('results')">Enter test results</button><button class="btn light" onclick="go('reports')">Find & print report</button></div></div></div></section>
@@ -414,9 +414,11 @@ function renderDesign(){const f=document.getElementById('designForm');if(!f)retu
 document.getElementById('labForm').onsubmit=e=>{e.preventDefault();const f=new FormData(e.target);db.lab={name:f.get('name'),phone:f.get('phone'),address:f.get('address')};save();toast('Laboratory profile saved')}
 function renderSettings(){const f=document.getElementById('labForm');if(f)Object.entries(db.lab).forEach(([k,v])=>{if(f.elements[k])f.elements[k].value=v})}
 
-document.getElementById('clearLocalPatients').onclick=()=>{
- if(!confirm('Clear the recent patient history and related orders from this browser?'))return;
- db.patients=[];db.orders=[];selectedReport=null;save();renderAll();toast('Local patient history cleared');
+document.getElementById('clearLocalPatients').onclick=async()=>{
+ if(!confirm('Reload the latest cloud workspace? Any unsaved changes on this device will be discarded.'))return;
+ try{const cloud=await cloudRequest('GET');if(!cloud.exists||!cloud.payload)return toast('No cloud workspace has been saved yet.');
+ db={...structuredClone(seed),...cloud.payload};localStorage.setItem(LOCAL_DB_KEY,JSON.stringify(db));renderAll();setCloudStatus('CLOUD CONNECTED');toast('Cloud workspace reloaded');}
+ catch(error){setCloudStatus('SYNC ERROR',true);toast(error.message||'Could not reload cloud data');}
 };
 function renderSettings(){
  const f=document.getElementById('labForm');
