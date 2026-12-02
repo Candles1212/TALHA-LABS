@@ -60,8 +60,8 @@ module.exports = async function handler(req, res) {
   res.setHeader("X-Content-Type-Options", "nosniff");
   res.setHeader("Vary", "Authorization");
 
-  if (req.method !== "GET" && req.method !== "PUT") {
-    res.setHeader("Allow", "GET, PUT");
+  if (req.method !== "GET" && req.method !== "PUT" && req.method !== "DELETE") {
+    res.setHeader("Allow", "GET, PUT, DELETE");
     return res.status(405).json({ error: "Method not allowed." });
   }
 
@@ -76,6 +76,33 @@ module.exports = async function handler(req, res) {
         exists: Boolean(saved),
         payload: saved ? saved.payload : null,
         updatedAt: saved ? saved.updatedAt : null
+      });
+    }
+
+    if (req.method === "DELETE") {
+      if (!req.body || req.body.confirmCloudClean !== "TALHA_LABS_CLOUD_CLEAN") {
+        return res.status(400).json({ error: "Cloud cleanup confirmation is missing." });
+      }
+      const now = new Date();
+      const workspaceRemoved = await workspace.deleteOne({ _id: "main" });
+      const patientsRemoved = await db.collection("patients").deleteMany({ workspaceId: "main" });
+      const resultsRemoved = await db.collection("results").deleteMany({ workspaceId: "main" });
+      const visitsRemoved = await db.collection("visits").deleteMany({ workspaceId: "main" });
+      await db.collection("audit_logs").insertOne({
+        action: "cloud_workspace_cleaned",
+        actorId: user.id,
+        workspaceRemoved: workspaceRemoved.deletedCount,
+        patientsRemoved: patientsRemoved.deletedCount,
+        resultsRemoved: resultsRemoved.deletedCount,
+        visitsRemoved: visitsRemoved.deletedCount,
+        at: now
+      });
+      return res.status(200).json({
+        ok: true,
+        workspaceRemoved: workspaceRemoved.deletedCount,
+        patientsRemoved: patientsRemoved.deletedCount,
+        resultsRemoved: resultsRemoved.deletedCount,
+        visitsRemoved: visitsRemoved.deletedCount
       });
     }
 
