@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Use MEGA as a secondary file-storage and backup destination for LabOS exports and generated report files. The live, searchable LabOS workspace remains in its existing authenticated Supabase database until a separately reviewed migration is designed and tested.
+Use MEGA as a secondary file-storage and backup destination for LabOS exports and generated report files. The live, searchable LabOS workspace remains in its existing authenticated MongoDB database until a separately reviewed migration is designed and tested.
 
 MEGA Drive is file storage, not a transactional database. Do not put a live SQLite database or other actively written database file inside a cloud-sync folder.
 
