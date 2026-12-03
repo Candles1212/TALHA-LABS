@@ -59,7 +59,7 @@ else{
     const {data,error}=await sb.auth.signUp({email,password,options:{emailRedirectTo:'https://talhalabs.vercel.app/login/?next=patient',data:{account_type:'patient'}}});
     if(error)throw error;
     if(data.session)route(data.user);
-    else{say('status','Account created. Verify your email, then sign in here.');setMode('signin');}
+    else{setMode('signin');say('status','Account created. Verify your email, then sign in here.');}
    }else{
     const {data,error}=await sb.auth.signInWithPassword({email,password});
     if(error)throw error;
