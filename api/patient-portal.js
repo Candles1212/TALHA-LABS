@@ -51,7 +51,7 @@ module.exports = async function handler(req, res) {
       const linked = await patients.findOne({ _id: patient.id, workspaceId: "main" });
       if (!linked) return res.status(409).json({ error: "This patient record is not synced to the secure cloud yet. Ask the laboratory to save the record." });
       if (linked.portalUserId && linked.portalUserId !== user.id) {
-        // A legacy Supabase UUID is not a MongoDB auth user. Safely clear only that obsolete account link
+        // A previous provider UUID is not a MongoDB auth user. Safely clear only that obsolete account link
         // so the patient can reconnect using the newly verified MongoDB account; patient/result data remains.
         const legacyAccount = await db.collection("auth_users").findOne({ _id: linked.portalUserId });
         if (legacyAccount) {
