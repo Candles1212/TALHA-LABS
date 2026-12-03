@@ -133,15 +133,23 @@ module.exports = async function handler(req, res) {
     // Keep the dedicated collection an exact mirror of this workspace so removals sync too.
     await patients.deleteMany({ workspaceId: "main" });
     if (payload.patients.length) {
-      await patients.bulkWrite(payload.patients
-        .filter(p => p && typeof p.id === "string" && p.id.length < 160)
-        .map(p => ({
-          replaceOne: {
-            filter: { _id: p.id },
-            replacement: { ...p, _id: p.id, workspaceId: "main", updatedAt: now },
-            upsert: true
-          }
-        })), { ordered: false });
+      const validPatients = payload.patients.filter(p => p && typeof p.id === "string" && p.id.length < 160);
+      // Preserve the portal identity link when the admin saves the workspace.
+      const existingLinks = await patients.find(
+        { workspaceId: "main", _id: { $in: validPatients.map(p => p.id) } },
+        { projection: { portalUserId: 1 } }
+      ).toArray();
+      const linkedUsers = new Map(existingLinks.map(p => [p._id, p.portalUserId]));
+      await patients.bulkWrite(validPatients.map(p => ({
+        replaceOne: {
+          filter: { _id: p.id },
+          replacement: {
+            ...p, _id: p.id, workspaceId: "main", updatedAt: now,
+            ...(linkedUsers.get(p.id) ? { portalUserId: linkedUsers.get(p.id) } : {})
+          },
+          upsert: true
+        }
+      })), { ordered: false });
     }
 
     const resultRows = [];
