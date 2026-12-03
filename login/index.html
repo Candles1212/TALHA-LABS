@@ -15,15 +15,73 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.0"></script><script>
 const ADMIN='ahmedcottage@gmail.com',URL='https://kpeoefbdlqkdmceiwbzr.supabase.co',KEY='sb_publishable_4CPw5wGHNqNcEKBLSQ_e8w_n3mxS2YC';
 const sb=window.supabase.createClient(URL,KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
-const $=id=>document.getElementById(id);let mode='signin';
-function say(id,msg){$(id).textContent=msg||''}
-function setMode(next){mode=next;$('confirmField').classList.toggle('hidden',next!=='signup');$('heading').textContent=next==='signup'?'Create patient account':next==='recovery'?'Reset your password':'Welcome back';$('intro').textContent=next==='signup'?'Register with your email. You must verify it and link your laboratory patient reference before reports are shown.':next==='recovery'?'Choose a new password for your account.':'Use your email and password. Your account role automatically opens the correct workspace.';$('submitBtn').textContent=next==='signup'?'Register account':'Sign in';$('createBtn').classList.toggle('hidden',next!=='signin');$('resetBtn').classList.toggle('hidden',next!=='signin');$('recoveryField').classList.toggle('hidden',next!=='recovery');}
-function route(user){if(!user)return;const isAdmin=(user.email||'').trim().toLowerCase()===ADMIN;location.replace(isAdmin?'/labos/':'/patient-portal/');}
-sb.auth.getSession().then(({data,error})=>{if(error)say('error',error.message);if(data.session)route(data.session.user);});
-sb.auth.onAuthStateChange((event,session)=>{if(event==='PASSWORD_RECOVERY'){setMode('recovery');say('status','Enter a new password below.');}else if(event==='SIGNED_IN'&&session)route(session.user);});
-$('loginForm').addEventListener('submit',async e=>{e.preventDefault();say('error','');say('status','');const email=$('email').value.trim().toLowerCase(),password=$('password').value;const b=$('submitBtn');b.disabled=true;try{if(mode==='recovery')return;const {data,error}=await sb.auth.signInWithPassword({email,password});if(error)throw error;route(data.user);}catch(err){say('error',err.message||'Sign-in failed.');}finally{b.disabled=false;}});
-$('createBtn').onclick=async()=>{say('error','');say('status','');const email=$('email').value.trim().toLowerCase(),password=$('password').value;if(email===ADMIN){say('error','This email is reserved for the laboratory administrator.');return;}if(password.length<8||password!==$('confirm').value){say('error','Use at least 8 characters and confirm the same password.');return;}const b=$('createBtn');b.disabled=true;try{const {data,error}=await sb.auth.signUp({email,password,options:{emailRedirectTo:'https://talhalabs.vercel.app/login/?next=patient',data:{account_type:'patient'}}});if(error)throw error;say('status',data.session?'Account created. Continue to your patient portal.':'Account created. Verify your email, then return here to sign in.');if(data.session)route(data.user);}catch(err){say('error',err.message||'Registration failed.');}finally{b.disabled=false;}};
-$('resetBtn').onclick=async()=>{const email=$('email').value.trim();if(!email){say('error','Enter your email address first.');return;}try{const {error}=await sb.auth.resetPasswordForEmail(email,{redirectTo:'https://talhalabs.vercel.app/login/'});if(error)throw error;say('status','If the account exists, a password reset link has been sent.');}catch(err){say('error',err.message||'Password reset request failed.');}};
-$('updatePassword').onclick=async()=>{const x=$('newPassword').value,y=$('confirmNew').value;if(x.length<8||x!==y){say('error','Use at least 8 characters and confirm the same password.');return;}try{const {error}=await sb.auth.updateUser({password:x});if(error)throw error;say('status','Password updated. Sign in with your new password.');await sb.auth.signOut();setMode('signin');}catch(err){say('error',err.message||'Password update failed.');}};
+const $=id=>document.getElementById(id);
+let mode='signin',routing=false;
+function say(id,msg){$(id).textContent=msg||'';}
+function setMode(next){
+ mode=next;
+ const signup=next==='signup',recovery=next==='recovery';
+ $('confirmField').classList.toggle('hidden',!signup);
+ $('loginForm').classList.toggle('hidden',recovery);
+ $('heading').textContent=signup?'Create patient account':recovery?'Reset password':'Welcome back';
+ $('intro').textContent=signup?'Register a patient account using your email. Email verification and patient-record linking are required before reports are available.':recovery?'Set a new password for your account.':'Sign in securely to continue.';
+ $('submitBtn').textContent=signup?'Create account':'Sign in';
+ $('createBtn').textContent=signup?'Back to sign in':'Create patient account';
+ $('createBtn').classList.toggle('hidden',recovery);
+ $('resetBtn').classList.toggle('hidden',next!=='signin');
+ $('recoveryField').classList.toggle('hidden',!recovery);
+ say('error','');say('status','');
+}
+function route(user){
+ if(!user||routing)return;
+ routing=true;
+ const admin=(user.email||'').trim().toLowerCase()===ADMIN;
+ location.replace(admin?'/labos/':'/patient-portal/');
+}
+if(!window.supabase){say('error','Secure sign-in could not load. Check your internet connection and reload.');}
+else{
+ const sb=window.supabase.createClient(URL,KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+ sb.auth.getSession().then(({data,error})=>{if(error)say('error',error.message);if(data.session)route(data.session.user);});
+ sb.auth.onAuthStateChange((event,session)=>{
+  if(event==='PASSWORD_RECOVERY'){setMode('recovery');say('status','Enter and confirm your new password below.');}
+  else if(event==='SIGNED_IN'&&session)route(session.user);
+ });
+ $('createBtn').onclick=()=>setMode(mode==='signup'?'signin':'signup');
+ $('loginForm').addEventListener('submit',async e=>{
+  e.preventDefault();say('error','');say('status','');
+  const email=$('email').value.trim().toLowerCase(),password=$('password').value,b=$('submitBtn');
+  if(mode==='recovery')return;
+  b.disabled=true;b.textContent=mode==='signup'?'Creating account…':'Signing in…';
+  try{
+   if(mode==='signup'){
+    if(email===ADMIN){throw new Error('This address cannot be used for patient registration.');}
+    if(password.length<8||password!==$('confirm').value){throw new Error('Use at least 8 characters and enter the same password in both fields.');}
+    const {data,error}=await sb.auth.signUp({email,password,options:{emailRedirectTo:'https://talhalabs.vercel.app/login/?next=patient',data:{account_type:'patient'}}});
+    if(error)throw error;
+    if(data.session)route(data.user);
+    else{setMode('signin');say('status','Account created. Verify your email, then sign in here.');}
+   }else{
+    const {data,error}=await sb.auth.signInWithPassword({email,password});
+    if(error)throw error;
+    route(data.user);
+   }
+  }catch(err){say('error',err.message||'Authentication failed.');}
+  finally{b.disabled=false;b.textContent=mode==='signup'?'Create account':'Sign in';}
+ });
+ $('resetBtn').onclick=async()=>{
+  const email=$('email').value.trim();
+  if(!email){say('error','Enter your email address first.');return;}
+  try{const {error}=await sb.auth.resetPasswordForEmail(email,{redirectTo:'https://talhalabs.vercel.app/login/'});if(error)throw error;say('status','If the account exists, a password reset email has been sent.');}
+  catch(err){say('error',err.message||'Password reset request failed.');}
+ };
+ $('updatePassword').onclick=async()=>{
+  const x=$('newPassword').value,y=$('confirmNew').value,b=$('updatePassword');
+  if(x.length<8||x!==y){say('error','Use at least 8 characters and confirm the same password.');return;}
+  b.disabled=true;
+  try{const {error}=await sb.auth.updateUser({password:x});if(error)throw error;say('status','Password updated. Sign in with your new password.');await sb.auth.signOut();$('password').value='';$('newPassword').value='';$('confirmNew').value='';setMode('signin');}
+  catch(err){say('error',err.message||'Password update failed.');}
+  finally{b.disabled=false;}
+ };
+}
 const params=new URLSearchParams(location.search);if(params.get('message'))say('error',params.get('message'));
 </script></body></html>
