@@ -66,10 +66,14 @@ module.exports = async function handler(req, res) {
       if (linked.portalUserId && linked.portalUserId !== user.id) {
         return res.status(409).json({ error: "This patient record is already connected to another account. Contact the laboratory for help." });
       }
-      await patients.updateOne(
+      const anotherRecord = await patients.findOne({ workspaceId: "main", portalUserId: user.id, _id: { $ne: patient.id } });
+      if (anotherRecord) return res.status(409).json({ error: "One patient portal account can be linked to one patient record. Please contact the laboratory." });
+      const linkedResult = await patients.updateOne(
         { _id: patient.id, workspaceId: "main", $or: [{ portalUserId: { $exists: false } }, { portalUserId: null }, { portalUserId: user.id }] },
         { $set: { portalUserId: user.id, portalEmail: email, portalLinkedAt: new Date() } }
       );
+      const confirmedLink = await patients.findOne({ _id: patient.id, workspaceId: "main", portalUserId: user.id });
+      if (!confirmedLink) return res.status(409).json({ error: "This patient record was linked to another account at the same time. Please sign in and contact the laboratory if needed." });
       return res.status(200).json({ ok: true, patientName: patient.name, patientCode: patient.code });
     }
 
