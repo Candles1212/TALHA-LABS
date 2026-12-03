@@ -82,11 +82,11 @@ $('signupBtn').onclick=async()=>{
  catch(err){message('authError',err.message||'Account registration failed.');}
  finally{$('signupBtn').disabled=false;}
 };
-$('resetBtn').onclick=async()=>{const email=$('email').value.trim();if(!email){message('authError','Enter your email address first.');return;}const {error}=await supabase.auth.resetPasswordForEmail(email,{redirectTo:'https://talhalabs.vercel.app/patient-portal/'});message(error?'authError':'authMessage',error?.message||'If the account exists, a password reset email has been sent.');};
+$('resetBtn').onclick=async()=>{const email=$('email').value.trim();if(!email){message('authError','Enter your email address first.');return;}const {error}=await supabase.auth.resetPasswordForEmail(email,{redirectTo:'https://talhalabs.vercel.app/login/'});message(error?'authError':'authMessage',error?.message||'If the account exists, a password reset email has been sent.');};
 $('linkForm').addEventListener('submit',async e=>{e.preventDefault();message('linkError','');$('linkBtn').disabled=true;try{await api('/api/patient-portal','POST',{patientCode:$('patientCode').value,email:$('linkEmail').value});await loadPortal();}catch(err){message('linkError',err.message||'Could not connect the patient record.');}finally{$('linkBtn').disabled=false;}});
 $('refreshBtn').onclick=loadPortal;
-$('logoutBtn').onclick=async()=>{await supabase.auth.signOut();signedOut();};
-supabase.auth.getSession().then(({data,error})=>{if(error){message('authError',error.message);return;}session=data.session;if(session)loadPortal();});
+$('logoutBtn').onclick=async()=>{await supabase.auth.signOut();window.location.replace('/login/');};
+supabase.auth.getSession().then(({data,error})=>{if(error){window.location.replace('/login/?next=patient');return;}session=data.session;if(!session){window.location.replace('/login/?next=patient');return;}if((session.user.email||'').trim().toLowerCase()==='ahmedcottage@gmail.com'){window.location.replace('/labos/');return;}loadPortal();});
 supabase.auth.onAuthStateChange((event,next)=>{if(event==='SIGNED_OUT')signedOut();});
 window.toggleReport=toggleReport;window.printReport=printReport;
 </script></body></html>

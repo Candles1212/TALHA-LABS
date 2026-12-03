@@ -231,17 +231,17 @@ async function endSession(message){
 function armIdle(){clearTimeout(idleTimer);if(!currentUser)return;idleTimer=setTimeout(()=>endSession('You were signed out after 15 minutes of inactivity.'),IDLE_MS)}
 ['click','keydown','touchstart','mousemove','scroll'].forEach(ev=>window.addEventListener(ev,armIdle,{passive:true}));
 function showLogin(message=''){
- document.getElementById('appShell').style.display='none';
- document.getElementById('loginGate').style.display='grid';
- document.getElementById('loginError').textContent=message;
+ // All roles authenticate through the shared TALHA LABS login screen.
+ const suffix=message?'&message='+encodeURIComponent(message):'';
+ window.location.replace('/login/?next=admin'+suffix);
 }
 async function openWorkspace(session){
  const {data,error}=await supabaseClient.auth.getUser();
  if(error||!data.user)throw error||new Error('Please sign in again.');
  const user=data.user;
- if((user.email||'').toLowerCase()!==ADMIN_EMAIL){
-   await supabaseClient.auth.signOut();
-   throw new Error('This account is not authorized for TALHA LABS LabOS.');
+ if((user.email||'').trim().toLowerCase()!==ADMIN_EMAIL){
+   window.location.replace('/patient-portal/');
+   return;
  }
  currentUser=user;
  let hasLocalWorkspace=false;
@@ -316,7 +316,7 @@ document.getElementById('loginForm').addEventListener('submit',async e=>{
  const button=document.getElementById('loginButton'),password=document.getElementById('adminPassword').value;
  button.disabled=true;button.textContent='Signing in…';
  try{
-  const {data,error}=await supabaseClient.auth.signInWithPassword({email:ADMIN_EMAIL,password});
+  const {data,error}=await supabaseClient.auth.signInWithPassword({email:document.getElementById('adminEmail').value.trim().toLowerCase(),password});
   if(error)throw error;
   document.getElementById('adminPassword').value='';
   await openWorkspace(data.session);
