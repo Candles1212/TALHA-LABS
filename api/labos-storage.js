@@ -137,15 +137,15 @@ module.exports = async function handler(req, res) {
       // Preserve the portal identity link when the admin saves the workspace.
       const existingLinks = await patients.find(
         { workspaceId: "main", _id: { $in: validPatients.map(p => p.id) } },
-        { projection: { portalUserId: 1 } }
+        { projection: { portalUserId: 1, portalEmail: 1 } }
       ).toArray();
-      const linkedUsers = new Map(existingLinks.map(p => [p._id, p.portalUserId]));
+      const linkedUsers = new Map(existingLinks.map(p => [p._id, { userId: p.portalUserId, email: p.portalEmail }]));
       await patients.bulkWrite(validPatients.map(p => ({
         replaceOne: {
           filter: { _id: p.id },
           replacement: {
             ...p, _id: p.id, workspaceId: "main", updatedAt: now,
-            ...(linkedUsers.get(p.id) ? { portalUserId: linkedUsers.get(p.id) } : {})
+            ...(linkedUsers.get(p.id)?.userId && String(p.email || '').trim().toLowerCase() === String(linkedUsers.get(p.id).email || '').trim().toLowerCase() ? { portalUserId: linkedUsers.get(p.id).userId, portalEmail: linkedUsers.get(p.id).email } : {})
           },
           upsert: true
         }
