@@ -11,16 +11,16 @@ This branch adds a private LabOS workspace using TALHA LABS styling. Its functio
 - Report preview and browser print/PDF workflow.
 - Invoice view/print, balance display and local JSON backup/restore.
 - Report appearance settings: title, accent colour, header/footer text, one/two-column setting and previous-result option.
-- Initial Supabase SQL schema with single-admin allow-list and RLS policies.
+- Initial MongoDB SQL schema with single-admin allow-list and RLS policies.
 
 ## Critical activation boundary
 The HTML workspace currently runs in **local preview mode** using browser localStorage. Do not enter real patient information or issue clinical reports from it. SMS/email/WhatsApp delivery, signed/verified report publication, barcode generation, uploaded letterhead images, and secure PDF storage need configured backend services and must be implemented and tested before live use.
 
-The connected Supabase project discovered for this workspace is currently **INACTIVE**. No project was restored, no database migration was applied, no real data was changed, and no deployment was made. The SQL migration is a reviewable starting point only.
+The MongoDB Atlas is configured through the protected Vercel MONGODB_URI environment variable. Authentication uses server-side MongoDB sessions and email links; configure the required secrets before enabling production authentication.
 
 ## Before production
-1. Restore or create a dedicated Supabase project with the owner's approval.
-2. Configure Supabase Auth and explicitly allow-list the one administrator in `lab_admins`; public registration must remain disabled.
+1. Restore or create a dedicated MongoDB project with the owner's approval.
+2. Configure MongoDB Auth and explicitly allow-list the one administrator in `lab_admins`; public registration must remain disabled.
 3. Review and apply the migration in development, then test RLS and backup/restore.
 4. Replace localStorage operations with authenticated database calls.
 5. Add private Storage for report PDFs and signed, short-lived access links.
