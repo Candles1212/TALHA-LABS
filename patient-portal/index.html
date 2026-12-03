@@ -24,69 +24,24 @@
 <aside class="card side-card"><h2>Portal privacy</h2><p>We keep your report access tied to your verified account and laboratory patient ID.</p><div class="stat"><span>Access</span><b>Personal only</b></div><div class="stat"><span>Report status</span><b>Lab-released</b></div><div class="stat"><span>Report format</span><b>Print / PDF</b></div><p class="foot">If your report is missing, it may still be in processing or awaiting laboratory authorization. Please contact TALHA LABS for assistance.</p></aside>
 </div><footer class="bottom">© TALHA LABS Clinical Laboratory · Patient information is confidential</footer>
 </div>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.0"></script>
 <script>
-const SUPABASE_URL='https://kpeoefbdlqkdmceiwbzr.supabase.co';
-const SUPABASE_KEY='sb_publishable_4CPw5wGHNqNcEKBLSQ_e8w_n3mxS2YC';
-const supabase=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
-let session=null,reportData=[];
-const $=id=>document.getElementById(id);
+let session=null,reportData=[];const $=id=>document.getElementById(id);
+function cookie(n){const x=document.cookie.split(';').map(s=>s.trim()).find(s=>s.startsWith(n+'='));return x?decodeURIComponent(x.slice(n.length+1)):'';}
 function esc(v=''){return String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 function message(id,text){$(id).textContent=text||'';}
-async function api(path,method='GET',body){
- const response=await fetch('/api/patient-portal',{method,headers:{Authorization:'Bearer '+session.access_token,'Content-Type':'application/json'},body:body?JSON.stringify(body):undefined});
- const data=await response.json().catch(()=>({error:'Invalid server response'}));
- if(!response.ok)throw new Error(data.error||'Secure request failed');return data;
-}
-function signedIn(user){
- $('authCard').classList.add('hidden');$('userBadge').classList.remove('hidden');$('logoutBtn').classList.remove('hidden');
- $('userBadge').textContent=user.email;$('linkEmail').value=user.email||'';
-}
-function signedOut(){
- session=null;$('authCard').classList.remove('hidden');$('linkCard').classList.add('hidden');$('reportsSection').classList.add('hidden');
- $('userBadge').classList.add('hidden');$('logoutBtn').classList.add('hidden');$('reportGrid').innerHTML='';
-}
-async function loadPortal(){
- try{
-  signedIn(session.user);message('linkError','');message('authError','');
-  const data=await api('/api/patient-portal');
-  if(!data.linked){$('linkCard').classList.remove('hidden');$('reportsSection').classList.add('hidden');return;}
-  $('linkCard').classList.add('hidden');$('reportsSection').classList.remove('hidden');
-  reportData=data.reports||[];$('reportSubtitle').textContent='Patient: '+(data.patientName||'')+' · '+(data.patientCode||'')+' · '+reportData.length+' released report(s)';
-  renderReports();
- }catch(e){
-  if(String(e.message||'').toLowerCase().includes('verify your email')){
-   await supabase.auth.signOut();signedOut();message('authMessage','Please verify your email from your inbox, then sign in again.');
-  }else{$('linkCard').classList.remove('hidden');message('linkError',e.message);message('authError',e.message);}
- }
-}
-function renderReports(){
- if(!reportData.length){$('reportGrid').innerHTML='<div class="empty">No reports have been released to your portal yet.<br><small>Reports appear here after laboratory review and authorization.</small></div>';return;}
- $('reportGrid').innerHTML=reportData.map((r,index)=>'<article class="report-card" id="report-'+index+'"><div class="report-card-head"><div><h3>'+esc(r.orderCode||'Lab Report')+'</h3><small>Report date: '+esc(r.date||'—')+' · Released: '+esc(r.releasedAt?new Date(r.releasedAt).toLocaleDateString():'')+'</small></div><span class="pill">Released</span></div><div class="report-actions no-print"><button class="btn" onclick="toggleReport('+index+')">View report</button><button class="btn secondary" onclick="printReport('+index+')">Print / Save PDF</button></div><div class="report-sheet" id="sheet-'+index+'" hidden><div class="report-brand"><div><h2>'+esc(r.laboratory?.name||'TALHA LABS Clinical Laboratory')+'</h2><p>'+esc(r.laboratory?.address||'')+'<br>'+esc(r.laboratory?.phone||'')+'</p></div><div><b>'+esc(r.reportDesign?.title||'LABORATORY TEST REPORT')+'</b><p>Report: '+esc(r.orderCode)+'<br>Date: '+esc(r.date)+'</p></div></div><div class="patient-meta"><b>Patient:</b> '+esc(r.patient?.name)+' &nbsp; <b>Patient ID:</b> '+esc(r.patient?.code)+'<br><b>Age:</b> '+esc(r.patient?.age||'—')+' &nbsp; <b>Gender:</b> '+esc(r.patient?.gender||'—')+'</div><table class="results"><thead><tr><th>Test</th><th>Result</th><th>Unit</th><th>Reference range</th><th>Flag / remarks</th></tr></thead><tbody>'+r.items.map(i=>'<tr><td>'+esc(i.name)+'</td><td>'+esc(i.result)+'</td><td>'+esc(i.unit||'—')+'</td><td>'+esc(i.referenceRange||'—')+'</td><td>'+esc(i.flag||'—')+'</td></tr>').join('')+'</tbody></table><p class="foot">'+r.items.map(i=>i.comment?esc(i.name+': '+i.comment):'').filter(Boolean).join('<br>')+'</p><div class="foot" style="display:flex;justify-content:space-between;gap:16px;margin-top:36px"><span>'+esc(r.reportDesign?.header||'')+'</span><span>Authorized laboratory report</span></div><p class="foot">'+esc(r.reportDesign?.footer||'')+'</p></div></article>').join('');
-}
-function toggleReport(i){const sheet=$('sheet-'+i);sheet.hidden=!sheet.hidden;}
+async function api(method='GET',body){const r=await fetch('/api/patient-portal',{method,credentials:'same-origin',headers:{'Content-Type':'application/json','X-CSRF-Token':cookie('tl_csrf')},body:body?JSON.stringify(body):undefined});const d=await r.json().catch(()=>({error:'Invalid server response'}));if(!r.ok)throw Error(d.error||'Secure request failed');return d;}
+function signedIn(user){$('authCard').classList.add('hidden');$('userBadge').classList.remove('hidden');$('logoutBtn').classList.remove('hidden');$('userBadge').textContent=user.email;$('linkEmail').value=user.email||'';}
+function signedOut(){session=null;$('authCard').classList.remove('hidden');$('linkCard').classList.add('hidden');$('reportsSection').classList.add('hidden');$('userBadge').classList.add('hidden');$('logoutBtn').classList.add('hidden');$('reportGrid').innerHTML='';}
+async function loadPortal(){try{signedIn(session);message('linkError','');message('authError','');const data=await api();if(!data.linked){$('linkCard').classList.remove('hidden');$('reportsSection').classList.add('hidden');return;}$('linkCard').classList.add('hidden');$('reportsSection').classList.remove('hidden');reportData=data.reports||[];$('reportSubtitle').textContent='Patient: '+(data.patientName||'')+' · '+(data.patientCode||'')+' · '+reportData.length+' released report(s)';renderReports();}catch(e){$('linkCard').classList.remove('hidden');message('linkError',e.message);message('authError',e.message);}}
+function renderReports(){if(!reportData.length){$('reportGrid').innerHTML='<div class="empty">No reports have been released to your portal yet.<br><small>Reports appear after laboratory review and authorization.</small></div>';return;}$('reportGrid').innerHTML=reportData.map((r,index)=>'<article class="report-card" id="report-'+index+'"><div class="report-card-head"><div><h3>'+esc(r.orderCode||'Lab Report')+'</h3><small>Report date: '+esc(r.date||'—')+' · Released: '+esc(r.releasedAt?new Date(r.releasedAt).toLocaleDateString():'')+'</small></div><span class="pill">Released</span></div><div class="report-actions no-print"><button class="btn" onclick="toggleReport('+index+')">View report</button><button class="btn secondary" onclick="printReport('+index+')">Print / Save PDF</button></div><div class="report-sheet" id="sheet-'+index+'" hidden><div class="report-brand"><div><h2>'+esc(r.laboratory?.name||'TALHA LABS Clinical Laboratory')+'</h2><p>'+esc(r.laboratory?.address||'')+'<br>'+esc(r.laboratory?.phone||'')+'</p></div><div><b>'+esc(r.reportDesign?.title||'LABORATORY TEST REPORT')+'</b><p>Report: '+esc(r.orderCode)+'<br>Date: '+esc(r.date)+'</p></div></div><div class="patient-meta"><b>Patient:</b> '+esc(r.patient?.name)+' &nbsp; <b>Patient ID:</b> '+esc(r.patient?.code)+'<br><b>Age:</b> '+esc(r.patient?.age||'—')+' &nbsp; <b>Gender:</b> '+esc(r.patient?.gender||'—')+'</div><table class="results"><thead><tr><th>Test</th><th>Result</th><th>Unit</th><th>Reference range</th><th>Flag / remarks</th></tr></thead><tbody>'+r.items.map(i=>'<tr><td>'+esc(i.name)+'</td><td>'+esc(i.result)+'</td><td>'+esc(i.unit||'—')+'</td><td>'+esc(i.referenceRange||'—')+'</td><td>'+esc(i.flag||'—')+'</td></tr>').join('')+'</tbody></table><p class="foot">'+r.items.map(i=>i.comment?esc(i.name+': '+i.comment):'').filter(Boolean).join('<br>')+'</p><div class="foot" style="display:flex;justify-content:space-between;gap:16px;margin-top:36px"><span>'+esc(r.reportDesign?.header||'')+'</span><span>Authorized laboratory report</span></div><p class="foot">'+esc(r.reportDesign?.footer||'')+'</p></div></article>').join('');}
+function toggleReport(i){const s=$('sheet-'+i);s.hidden=!s.hidden;}
 function printReport(i){document.querySelectorAll('.report-card').forEach(x=>x.classList.remove('print-active'));const card=$('report-'+i);card.classList.add('print-active');$('sheet-'+i).hidden=false;window.print();setTimeout(()=>card.classList.remove('print-active'),700);}
-$('authForm').addEventListener('submit',async e=>{e.preventDefault();message('authError','');message('authMessage','');const email=$('email').value.trim().toLowerCase(),password=$('password').value;$('signinBtn').disabled=true;
- try{const {data,error}=await supabase.auth.signInWithPassword({email,password});if(error)throw error;session=data.session;await loadPortal();}
- catch(err){message('authError',err.message||'Could not sign in.');}
- finally{$('signinBtn').disabled=false;}
-});
-$('signupBtn').onclick=async()=>{
- message('authError','');message('authMessage','');const email=$('email').value.trim().toLowerCase(),password=$('password').value;
- if(!email||password.length<8){message('authError','Enter your email and a password with at least 8 characters.');return;}
- $('signupBtn').disabled=true;
- try{const {data,error}=await supabase.auth.signUp({email,password,options:{emailRedirectTo:'https://talhalabs.vercel.app/patient-portal/'}});
- if(error)throw error;
- if(data.session){session=data.session;await loadPortal();}
- else message('authMessage','Account created. Check your email, verify the address, then return here and sign in.');}
- catch(err){message('authError',err.message||'Account registration failed.');}
- finally{$('signupBtn').disabled=false;}
-};
-$('resetBtn').onclick=async()=>{const email=$('email').value.trim();if(!email){message('authError','Enter your email address first.');return;}const {error}=await supabase.auth.resetPasswordForEmail(email,{redirectTo:'https://talhalabs.vercel.app/login/'});message(error?'authError':'authMessage',error?.message||'If the account exists, a password reset email has been sent.');};
-$('linkForm').addEventListener('submit',async e=>{e.preventDefault();message('linkError','');$('linkBtn').disabled=true;try{await api('/api/patient-portal','POST',{patientCode:$('patientCode').value,email:$('linkEmail').value});await loadPortal();}catch(err){message('linkError',err.message||'Could not connect the patient record.');}finally{$('linkBtn').disabled=false;}});
+$('authForm').addEventListener('submit',async e=>{e.preventDefault();message('authError','');message('authMessage','');$('signinBtn').disabled=true;try{const r=await fetch('/api/auth?action=login',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:$('email').value.trim().toLowerCase(),password:$('password').value})});const d=await r.json();if(!r.ok)throw Error(d.error);if(d.user.role!=='patient'){location.replace('/labos/');return;}session=d.user;await loadPortal();}catch(e){message('authError',e.message||'Could not sign in.');}finally{$('signinBtn').disabled=false;}});
+$('signupBtn').onclick=async()=>{message('authError','');message('authMessage','');const email=$('email').value.trim().toLowerCase(),password=$('password').value;if(!email||password.length<10){message('authError','Enter email and a password of at least 10 characters.');return;}$('signupBtn').disabled=true;try{const r=await fetch('/api/auth?action=register',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email,password})});const d=await r.json();if(!r.ok)throw Error(d.error);message('authMessage',d.message);}catch(e){message('authError',e.message||'Registration failed.');}finally{$('signupBtn').disabled=false;}};
+$('resetBtn').onclick=async()=>{const email=$('email').value.trim();if(!email){message('authError','Enter your email address first.');return;}try{const r=await fetch('/api/auth?action=forgot',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email})});const d=await r.json();message('authMessage',d.message);}catch(e){message('authError','Reset request failed.');}};
+$('linkForm').addEventListener('submit',async e=>{e.preventDefault();message('linkError','');$('linkBtn').disabled=true;try{await api('POST',{patientCode:$('patientCode').value,email:$('linkEmail').value});await loadPortal();}catch(e){message('linkError',e.message||'Could not connect patient record.');}finally{$('linkBtn').disabled=false;}});
 $('refreshBtn').onclick=loadPortal;
-$('logoutBtn').onclick=async()=>{await supabase.auth.signOut();window.location.replace('/login/');};
-supabase.auth.getSession().then(({data,error})=>{if(error){window.location.replace('/login/?next=patient');return;}session=data.session;if(!session){window.location.replace('/login/?next=patient');return;}if((session.user.email||'').trim().toLowerCase()==='ahmedcottage@gmail.com'){window.location.replace('/labos/');return;}loadPortal();});
-supabase.auth.onAuthStateChange((event,next)=>{if(event==='SIGNED_OUT')signedOut();});
+$('logoutBtn').onclick=async()=>{await fetch('/api/auth?action=logout',{method:'POST',credentials:'same-origin'});location.replace('/login/');};
+(async()=>{const r=await fetch('/api/auth?action=session',{credentials:'same-origin'}),d=await r.json();if(!d.user){location.replace('/login/?next=patient');return;}if(d.user.role==='admin'){location.replace('/labos/');return;}session=d.user;await loadPortal();})();
 window.toggleReport=toggleReport;window.printReport=printReport;
 </script></body></html>
