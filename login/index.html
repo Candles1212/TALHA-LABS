@@ -14,7 +14,6 @@
 </main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.0"></script><script>
 const ADMIN='ahmedcottage@gmail.com',URL='https://kpeoefbdlqkdmceiwbzr.supabase.co',KEY='sb_publishable_4CPw5wGHNqNcEKBLSQ_e8w_n3mxS2YC';
-const sb=window.supabase.createClient(URL,KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
 const $=id=>document.getElementById(id);
 let mode='signin',routing=false;
 function say(id,msg){$(id).textContent=msg||'';}
