@@ -130,18 +130,28 @@ module.exports = async function handler(req, res) {
     );
 
     const patients = db.collection("patients");
-    // Keep the dedicated collection an exact mirror of this workspace so removals sync too.
+    // Read portal links BEFORE replacing the mirror, then restore only links whose registered email is unchanged.
+    const validPatients = payload.patients.filter(p => p && typeof p.id === "string" && p.id.length < 160);
+    const existingLinks = validPatients.length ? await patients.find(
+      { workspaceId: "main", _id: { $in: validPatients.map(p => p.id) } },
+      { projection: { portalUserId: 1, portalEmail: 1 } }
+    ).toArray() : [];
+    const linkedUsers = new Map(existingLinks.map(p => [p._id, { userId: p.portalUserId, email: p.portalEmail }]));
+    // Keep the collection an exact mirror, so admin removals also revoke portal access.
     await patients.deleteMany({ workspaceId: "main" });
-    if (payload.patients.length) {
-      await patients.bulkWrite(payload.patients
-        .filter(p => p && typeof p.id === "string" && p.id.length < 160)
-        .map(p => ({
-          replaceOne: {
-            filter: { _id: p.id },
-            replacement: { ...p, _id: p.id, workspaceId: "main", updatedAt: now },
-            upsert: true
-          }
-        })), { ordered: false });
+    if (validPatients.length) {
+      await patients.bulkWrite(validPatients.map(p => ({
+        replaceOne: {
+          filter: { _id: p.id },
+          replacement: {
+            ...p, _id: p.id, workspaceId: "main", updatedAt: now,
+            ...(linkedUsers.get(p.id)?.userId && String(p.email || "").trim().toLowerCase() === String(linkedUsers.get(p.id).email || "").trim().toLowerCase()
+              ? { portalUserId: linkedUsers.get(p.id).userId, portalEmail: linkedUsers.get(p.id).email }
+              : {})
+          },
+          upsert: true
+        }
+      })), { ordered: false });
     }
 
     const resultRows = [];
