@@ -270,32 +270,6 @@ async function bootLabOS(){
  }catch(error){console.error(error);showLogin(error.message||'Unable to load secure dashboard.');}
 }
 document.getElementById('forgotPasswordBtn').addEventListener('click',async()=>{
- const button=document.getElementById('forgotPasswordBtn');
- button.disabled=true;button.textContent='Sending recovery email…';
- try{
-  const {error}=await supabaseClient.auth.resetPasswordForEmail(ADMIN_EMAIL,{redirectTo:'https://talhalabs.vercel.app/labos/'});
-  if(error)throw error;
-  document.getElementById('loginError').textContent='If the account can receive recovery emails, a password reset link has been sent. Check your inbox and spam folder.';
- }catch(error){document.getElementById('loginError').textContent=error.message||'Could not send recovery email.';}
- finally{button.disabled=false;button.textContent='Forgot password?';}
-});
-document.getElementById('saveNewPasswordBtn').addEventListener('click',async()=>{
- const p=document.getElementById('newAdminPassword').value,c=document.getElementById('confirmAdminPassword').value,button=document.getElementById('saveNewPasswordBtn');
- if(p.length<8){document.getElementById('loginError').textContent='Use at least 8 characters for your password.';return;}
- if(p!==c){document.getElementById('loginError').textContent='The passwords do not match.';return;}
- button.disabled=true;button.textContent='Updating…';
- try{
-  const {error}=await supabaseClient.auth.updateUser({password:p});
-  if(error)throw error;
-  document.getElementById('resetPasswordPanel').style.display='none';
-  document.getElementById('newAdminPassword').value='';
-  document.getElementById('confirmAdminPassword').value='';
-  document.getElementById('loginError').textContent='Password updated. You can now sign in with your new password.';
-  await supabaseClient.auth.signOut();
- }catch(error){document.getElementById('loginError').textContent=error.message||'Password update failed.';}
- finally{button.disabled=false;button.textContent='Update password';}
-});
-document.getElementById('forgotPasswordBtn').addEventListener('click',async()=>{
  const email=document.getElementById('adminEmail').value.trim().toLowerCase()||ADMIN_EMAIL;
  try{const r=await fetch('/api/auth?action=forgot',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email})}),d=await r.json();document.getElementById('loginError').textContent=d.message||d.error;}
  catch(e){document.getElementById('loginError').textContent='Could not request password reset.';}
