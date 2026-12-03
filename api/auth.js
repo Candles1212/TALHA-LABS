@@ -37,10 +37,10 @@ module.exports=async function(req,res){
   if(action==="bootstrap-admin"){
    if(email!==ADMIN_EMAIL||!process.env.ADMIN_BOOTSTRAP_TOKEN||req.headers["x-bootstrap-token"]!==process.env.ADMIN_BOOTSTRAP_TOKEN)return res.status(403).json({error:"Admin bootstrap is not authorized."});
    if(password.length<12)return res.status(400).json({error:"Set a password of at least 12 characters."});
+   const existing=await users.findOne({email:ADMIN_EMAIL});if(existing)return res.status(409).json({error:"Admin setup has already been completed. Remove ADMIN_BOOTSTRAP_TOKEN from Vercel."});
    const p=await hashPassword(password),u={_id:crypto.randomUUID(),email:ADMIN_EMAIL,role:"admin",passwordSalt:p.salt,passwordHash:p.hash,createdAt:new Date(),emailVerifiedAt:new Date()};
-   await users.updateOne({email:ADMIN_EMAIL},{$setOnInsert:u},{upsert:true});
-   const saved=await users.findOne({email:ADMIN_EMAIL});if(saved.role!=="admin")return res.status(409).json({error:"Existing administrator account needs secure recovery."});
-   return res.status(200).json({ok:true,user:await createSession(saved,res)});
+   await users.insertOne(u);
+   return res.status(200).json({ok:true,user:await createSession(u,res)});
   }
   if(action==="login"){
    const u=await users.findOne({email});
