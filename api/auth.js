@@ -9,6 +9,7 @@ async function mail(to,subject,html){
  if(!r.ok)throw new Error("Email provider rejected the message. Check sender-domain settings.");
 }
 async function issueLink(d,user,purpose){
+ await d.collection("auth_tokens").deleteMany({userId:String(user._id),purpose});
  const raw=token(32),expiresAt=new Date(Date.now()+(purpose==="verify"?24:1)*3600000);
  await d.collection("auth_tokens").insertOne({tokenHash:sha(raw),userId:String(user._id),purpose,expiresAt,createdAt:new Date()});
  const url="https://talhalabs.vercel.app/login/?"+(purpose==="verify"?"verify=":"reset=")+encodeURIComponent(raw);
