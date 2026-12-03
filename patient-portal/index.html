@@ -54,7 +54,11 @@ async function loadPortal(){
   $('linkCard').classList.add('hidden');$('reportsSection').classList.remove('hidden');
   reportData=data.reports||[];$('reportSubtitle').textContent='Patient: '+(data.patientName||'')+' · '+(data.patientCode||'')+' · '+reportData.length+' released report(s)';
   renderReports();
- }catch(e){message('linkError',e.message);message('authError',e.message);}
+ }catch(e){
+  if(String(e.message||'').toLowerCase().includes('verify your email')){
+   await supabase.auth.signOut();signedOut();message('authMessage','Please verify your email from your inbox, then sign in again.');
+  }else{$('linkCard').classList.remove('hidden');message('linkError',e.message);message('authError',e.message);}
+ }
 }
 function renderReports(){
  if(!reportData.length){$('reportGrid').innerHTML='<div class="empty">No reports have been released to your portal yet.<br><small>Reports appear here after laboratory review and authorization.</small></div>';return;}
