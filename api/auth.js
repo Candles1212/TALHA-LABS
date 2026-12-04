@@ -104,9 +104,10 @@ module.exports=async function(req,res){
    let u=await users.findOne({email});
    if(!u){const p=await hashPassword(token(24));u={_id:crypto.randomUUID(),email,role:"patient",passwordSalt:p.salt,passwordHash:p.hash,createdAt:new Date(),emailVerifiedAt:null};await users.insertOne(u);}
    if(u.role!=="patient")return res.status(403).json({error:"Only patient accounts can receive patient verification."});
-   await issueLink(d,u,u.emailVerifiedAt?"reset":"verify");
+   try{await issueLink(d,u,u.emailVerifiedAt?"reset":"verify");}
+   catch(mailError){console.error("Admin patient auth email failed:",mailError.message);return res.status(503).json({error:"Email delivery failed. Check RESEND_API_KEY, RESEND_FROM, and sender-domain verification in Vercel, then retry."});}
    await d.collection("audit_logs").insertOne({action:"patient_auth_link_sent",actorId:admin.id,targetEmail:email,at:new Date()});
-   return res.status(200).json({ok:true,message:u.emailVerifiedAt?"Password reset link sent.":"Verification link sent."});
+   return res.status(200).json({ok:true,message:u.emailVerifiedAt?"Password-reset email queued. Check inbox and spam.":"Verification email queued. Check inbox and spam."});
   }
   return res.status(404).json({error:"Unknown authentication action."});
  }catch(e){console.error("Mongo auth error:",e.message);return res.status(e.status||500).json({error:e.status?e.message:"Authentication service failed. Check server configuration."});}
