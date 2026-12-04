@@ -24,7 +24,8 @@ async function mongoDb() {
 async function authenticate(req) {
   const { requireUser } = require("../lib/mongodb-auth");
   const user = await requireUser(req);
-  if (!["admin", "staff"].includes(user.role)) { const error = new Error("LabOS access is not authorized."); error.status = 403; throw error; }\n  return user;
+  if (!["admin", "staff"].includes(user.role)) { const error = new Error("LabOS access is not authorized."); error.status = 403; throw error; }
+  return user;
 }
 
 function validWorkspace(value) {
