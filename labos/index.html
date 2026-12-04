@@ -237,7 +237,7 @@ function showLogin(message=''){
 async function openWorkspace(user){
  if(!user)throw new Error('Please sign in again.');
  if(!["admin","staff"].includes(user.role)){window.location.replace('/patient-portal/');return;}
- currentUser=user;
+ currentUser=user;\n if(user.role==="staff"){document.querySelectorAll("#nav [data-page=staff],#nav [data-page=settings]").forEach(el=>el.style.display="none");document.getElementById("cleanCloudStorage").style.display="none";document.getElementById("clearAuditLogs").style.display="none";const authCard=document.getElementById("patientAuthLinkForm")?.closest(".card");if(authCard)authCard.style.display="none";}
  let hasLocalWorkspace=false;
  try{const local=localStorage.getItem(LOCAL_DB_KEY);hasLocalWorkspace=Boolean(local);db=local?{...structuredClone(seed),...JSON.parse(local)}:structuredClone(seed);}catch(storageError){console.warn('Local cache unavailable; starting with a clean workspace.',storageError);db=structuredClone(seed);}
  document.getElementById('loginGate').style.display='none';
@@ -474,7 +474,7 @@ async function deleteStaffAccount(id){
  if(!confirm("Delete this staff account? It will no longer be able to sign in."))return;
  try{await staffRequest("staff-delete",{id});await loadStaffAccounts();toast("Staff account deleted");}catch(error){toast(error.message||"Account deletion failed");}
 }
-function renderProfile(){const email=document.getElementById("profileEmail"),phone=document.getElementById("profilePhone");if(email)email.textContent=currentUser?.email||ADMIN_EMAIL;if(phone)phone.textContent=db.lab?.phone||"—";}
+function renderProfile(){const email=document.getElementById("profileEmail"),phone=document.getElementById("profilePhone"),name=document.getElementById("profileName"),role=document.getElementById("profileRole");if(email)email.textContent=currentUser?.email||ADMIN_EMAIL;if(phone)phone.textContent=db.lab?.phone||"—";if(name)name.textContent=currentUser?.name||"Administrator";if(role)role.textContent=(currentUser?.role==="staff"?"Staff":"Admin")+" · "+(currentUser?.department||"TALHA LABS");}
 function loadNotificationPrefs(){const prefs=db.notificationPrefs||{inApp:true,email:false,weekly:false};document.getElementById("prefInApp").checked=!!prefs.inApp;document.getElementById("prefEmail").checked=!!prefs.email;document.getElementById("prefWeekly").checked=!!prefs.weekly;document.getElementById("notificationStatus").textContent="";}
 document.getElementById("saveNotificationPrefs").onclick=()=>{db.notificationPrefs={inApp:document.getElementById("prefInApp").checked,email:document.getElementById("prefEmail").checked,weekly:document.getElementById("prefWeekly").checked};save();document.getElementById("notificationStatus").textContent="Preferences saved to your workspace.";toast("Preferences saved");};
 
