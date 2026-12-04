@@ -1,7 +1,5 @@
 const { MongoClient } = require("mongodb");
 
-const SUPABASE_URL = process.env.SUPABASE_URL;
-const SUPABASE_ANON_KEY = process.env.SUPABASE_ANON_KEY;
 const MONGODB_URI = process.env.MONGODB_URI;
 const ADMIN_EMAIL = "ahmedcottage@gmail.com";
 const DB_NAME = "talha_labs";
@@ -24,28 +22,9 @@ async function mongoDb() {
 }
 
 async function authenticate(req) {
-  const authorization = req.headers.authorization || "";
-  const token = authorization.startsWith("Bearer ") ? authorization.slice(7) : "";
-  if (!token || !SUPABASE_URL || !SUPABASE_ANON_KEY) {
-    const error = new Error("Sign in to LabOS first.");
-    error.status = 401;
-    throw error;
-  }
-
-  const response = await fetch(SUPABASE_URL + "/auth/v1/user", {
-    headers: { apikey: SUPABASE_ANON_KEY, Authorization: "Bearer " + token }
-  });
-  if (!response.ok) {
-    const error = new Error("Your session is invalid or expired. Please sign in again.");
-    error.status = 401;
-    throw error;
-  }
-  const user = await response.json();
-  if ((user.email || "").toLowerCase() !== ADMIN_EMAIL) {
-    const error = new Error("This account is not authorized for LabOS.");
-    error.status = 403;
-    throw error;
-  }
+  const { requireUser } = require("../lib/mongodb-auth");
+  const user = await requireUser(req);
+  if (!["admin", "staff"].includes(user.role)) { const error = new Error("LabOS access is not authorized."); error.status = 403; throw error; }
   return user;
 }
 
@@ -79,7 +58,7 @@ module.exports = async function handler(req, res) {
       });
     }
 
-    if (req.method === "DELETE") {
+    if (req.method === "DELETE") {\n      if (user.role !== "admin") return res.status(403).json({ error: "Only the administrator can delete cloud or audit data." });
       if (req.body?.action === "clear_audit_logs") {
         if (req.body.confirmAuditClear !== "TALHA_LABS_CLEAR_AUDIT_LOGS") {
           return res.status(400).json({ error: "Audit-log cleanup confirmation is missing." });

@@ -12,75 +12,22 @@
 <div class="field hidden" id="recoveryField"><label for="newPassword">New password</label><input id="newPassword" type="password" minlength="8" autocomplete="new-password"><label for="confirmNew" style="margin-top:10px">Confirm new password</label><input id="confirmNew" type="password" minlength="8" autocomplete="new-password"><button class="btn primary" id="updatePassword" style="width:100%;margin-top:12px" type="button">Update password</button></div>
 <div class="privacy">Patient registration is available. Patient access is limited to the verified patient record and reports released for that account.</div>
 </main>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.0"></script><script>
-const ADMIN='ahmedcottage@gmail.com',SUPABASE_URL='https://kpeoefbdlqkdmceiwbzr.supabase.co',SUPABASE_KEY='sb_publishable_4CPw5wGHNqNcEKBLSQ_e8w_n3mxS2YC';
-const $=id=>document.getElementById(id);
-let mode='signin',routing=false;
+<script>
+const ADMIN='ahmedcottage@gmail.com', $=id=>document.getElementById(id);
+let mode='signin',routing=false,csrf='';
 function say(id,msg){$(id).textContent=msg||'';}
-function setMode(next){
- mode=next;
- const signup=next==='signup',recovery=next==='recovery';
- $('confirmField').classList.toggle('hidden',!signup);
- $('loginForm').classList.toggle('hidden',recovery);
- $('heading').textContent=signup?'Create patient account':recovery?'Reset password':'Welcome back';
- $('intro').textContent=signup?'Register a patient account using your email. Email verification and patient-record linking are required before reports are available.':recovery?'Set a new password for your account.':'Sign in securely to continue.';
- $('submitBtn').textContent=signup?'Create account':'Sign in';
- $('createBtn').textContent=signup?'Back to sign in':'Create patient account';
- $('createBtn').classList.toggle('hidden',recovery);
- $('resetBtn').classList.toggle('hidden',next!=='signin');
- $('recoveryField').classList.toggle('hidden',!recovery);
- say('error','');say('status','');
-}
-function route(user){
- if(!user||routing)return;
- routing=true;
- const admin=(user.email||'').trim().toLowerCase()===ADMIN;
- location.replace(admin?'/labos/':'/patient-portal/');
-}
-if(!window.supabase){say('error','Secure sign-in could not load. Check your internet connection and reload.');}
-else{
- const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
- sb.auth.getSession().then(({data,error})=>{if(error)say('error',error.message);if(data.session)route(data.session.user);});
- sb.auth.onAuthStateChange((event,session)=>{
-  if(event==='PASSWORD_RECOVERY'){routing=false;setMode('recovery');say('status','Enter and confirm your new password below.');}
-  else if(event==='SIGNED_IN'&&session&&mode!=='recovery')route(session.user);
- });
- $('createBtn').onclick=()=>setMode(mode==='signup'?'signin':'signup');
- $('loginForm').addEventListener('submit',async e=>{
-  e.preventDefault();say('error','');say('status','');
-  const email=$('email').value.trim().toLowerCase(),password=$('password').value,b=$('submitBtn');
-  if(mode==='recovery')return;
-  b.disabled=true;b.textContent=mode==='signup'?'Creating account…':'Signing in…';
-  try{
-   if(mode==='signup'){
-    if(email===ADMIN){throw new Error('This address cannot be used for patient registration.');}
-    if(password.length<8||password!==$('confirm').value){throw new Error('Use at least 8 characters and enter the same password in both fields.');}
-    const {data,error}=await sb.auth.signUp({email,password,options:{emailRedirectTo:'https://talhalabs.vercel.app/login/?next=patient',data:{account_type:'patient'}}});
-    if(error)throw error;
-    if(data.session)route(data.user);
-    else{setMode('signin');say('status','Account created. Verify your email, then sign in here.');}
-   }else{
-    const {data,error}=await sb.auth.signInWithPassword({email,password});
-    if(error)throw error;
-    route(data.user);
-   }
-  }catch(err){say('error',err.message||'Authentication failed.');}
-  finally{b.disabled=false;b.textContent=mode==='signup'?'Create account':'Sign in';}
- });
- $('resetBtn').onclick=async()=>{
-  const email=$('email').value.trim();
-  if(!email){say('error','Enter your email address first.');return;}
-  try{const {error}=await sb.auth.resetPasswordForEmail(email,{redirectTo:'https://talhalabs.vercel.app/login/'});if(error)throw error;say('status','If the account exists, a password reset email has been sent.');}
-  catch(err){say('error',err.message||'Password reset request failed.');}
- };
- $('updatePassword').onclick=async()=>{
-  const x=$('newPassword').value,y=$('confirmNew').value,b=$('updatePassword');
-  if(x.length<8||x!==y){say('error','Use at least 8 characters and confirm the same password.');return;}
-  b.disabled=true;
-  try{const {error}=await sb.auth.updateUser({password:x});if(error)throw error;say('status','Password updated. Sign in with your new password.');await sb.auth.signOut();routing=false;$('password').value='';$('newPassword').value='';$('confirmNew').value='';setMode('signin');}
-  catch(err){say('error',err.message||'Password update failed.');}
-  finally{b.disabled=false;}
- };
-}
-const params=new URLSearchParams(location.search);if(params.get('message'))say('error',params.get('message'));
+function cookie(name){const p=document.cookie.split(';').map(x=>x.trim()).find(x=>x.startsWith(name+'='));return p?decodeURIComponent(p.slice(name.length+1)):'';}
+async function post(action,data={}){const r=await fetch('/api/auth?action='+action,{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json','X-CSRF-Token':cookie('tl_csrf')},body:JSON.stringify(data)});const j=await r.json().catch(()=>({error:'Server response invalid'}));if(!r.ok)throw new Error(j.error||'Request failed');return j;}
+function setMode(next){mode=next;const signup=next==='signup',recovery=next==='recovery';$('confirmField').classList.toggle('hidden',!signup);$('loginForm').classList.toggle('hidden',recovery);$('heading').textContent=signup?'Create patient account':recovery?'Reset password':'Welcome back';$('intro').textContent=signup?'Create a patient account. Verify your email before linking a laboratory record.':recovery?'Choose a new password below.':'Sign in securely to continue.';$('submitBtn').textContent=signup?'Create account':'Sign in';$('createBtn').textContent=signup?'Back to sign in':'Create patient account';$('createBtn').classList.toggle('hidden',recovery);$('resetBtn').classList.toggle('hidden',next!=='signin');$('recoveryField').classList.toggle('hidden',!recovery);say('error','');say('status','');}
+function route(user){if(!user||routing)return;routing=true;location.replace(user.role==='admin'&&user.email.toLowerCase()===ADMIN?'/labos/':'/patient-portal/');}
+async function checkLink(){const p=new URLSearchParams(location.search),verify=p.get('verify'),reset=p.get('reset');if(verify){try{const x=await post('verify',{token:verify});say('status',x.message);history.replaceState({},'', '/login/');}catch(e){say('error',e.message);}}if(reset){setMode('recovery');window.resetToken=reset;say('status','Set a new password using this secure reset link.');}}
+const bootBtn=document.createElement('button');bootBtn.type='button';bootBtn.className='btn textbtn';bootBtn.textContent='First-time admin setup';bootBtn.style.display='none';$('createBtn').parentNode.appendChild(bootBtn);
+$('email').addEventListener('input',()=>bootBtn.style.display=$('email').value.trim().toLowerCase()===ADMIN?'block':'none');
+bootBtn.onclick=async()=>{const email=$('email').value.trim().toLowerCase(),password=$('password').value,secret=prompt('Enter the ADMIN_BOOTSTRAP_TOKEN configured in Vercel. This is one-time setup.');if(email!==ADMIN||password.length<12||!secret){say('error','Use the authorized admin email, a 12+ character password, and the setup token.');return;}try{const r=await fetch('/api/auth?action=bootstrap-admin',{method:'POST',headers:{'Content-Type':'application/json','X-Bootstrap-Token':secret},body:JSON.stringify({email,password})}),d=await r.json();if(!r.ok)throw Error(d.error);route(d.user);}catch(e){say('error',e.message||'Admin setup failed.');}};
+$('createBtn').onclick=()=>setMode(mode==='signup'?'signin':'signup');
+$('loginForm').addEventListener('submit',async e=>{e.preventDefault();say('error','');say('status','');const email=$('email').value.trim().toLowerCase(),password=$('password').value,b=$('submitBtn');b.disabled=true;try{if(mode==='signup'){if(email===ADMIN)throw Error('This address is reserved for the administrator.');if(password.length<10||password!==$('confirm').value)throw Error('Use at least 10 characters and confirm the same password.');const x=await post('register',{email,password});setMode('signin');say('status',x.message);}else{const x=await post('login',{email,password});route(x.user);}}catch(err){say('error',err.message||'Authentication failed.');}finally{b.disabled=false;}});
+$('resetBtn').onclick=async()=>{const email=$('email').value.trim();if(!email){say('error','Enter your email address first.');return;}try{const x=await post('forgot',{email});say('status',x.message);}catch(e){say('error',e.message);}};
+$('updatePassword').onclick=async()=>{const p=$('newPassword').value,c=$('confirmNew').value;if(p.length<10||p!==c){say('error','Use at least 10 characters and confirm the same password.');return;}try{const x=await post('reset',{token:window.resetToken,password:p});say('status',x.message);$('recoveryField').classList.add('hidden');setMode('signin');}catch(e){say('error',e.message);}};
+(async()=>{await checkLink();const r=await fetch('/api/auth?action=session',{credentials:'same-origin'});const j=await r.json().catch(()=>({user:null}));if(j.user)route(j.user);})();
+if(new URLSearchParams(location.search).get('next')==='admin'&&$('email').value.toLowerCase()===ADMIN){/* first-time admin bootstrap is configured server-side */}
 </script></body></html>

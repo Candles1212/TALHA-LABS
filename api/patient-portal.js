@@ -1,7 +1,5 @@
 const { MongoClient } = require("mongodb");
 
-const SUPABASE_URL = process.env.SUPABASE_URL;
-const SUPABASE_ANON_KEY = process.env.SUPABASE_ANON_KEY;
 const MONGODB_URI = process.env.MONGODB_URI;
 const DB_NAME = "talha_labs";
 
@@ -18,19 +16,8 @@ async function mongoDb() {
 }
 
 async function getUser(req) {
-  const token = (req.headers.authorization || "").replace(/^Bearer\s+/i, "");
-  if (!token || !SUPABASE_URL || !SUPABASE_ANON_KEY) {
-    const e = new Error("Please sign in to your patient account."); e.status = 401; throw e;
-  }
-  const response = await fetch(SUPABASE_URL + "/auth/v1/user", {
-    headers: { apikey: SUPABASE_ANON_KEY, Authorization: "Bearer " + token }
-  });
-  if (!response.ok) { const e = new Error("Your session expired. Sign in again."); e.status = 401; throw e; }
-  const user = await response.json();
-  if (!user.email || !user.email_confirmed_at) {
-    const e = new Error("Verify your email address before connecting your patient record."); e.status = 403; throw e;
-  }
-  return user;
+  const { requireUser } = require("../lib/mongodb-auth");
+  return requireUser(req, "patient");
 }
 
 module.exports = async function handler(req, res) {
@@ -64,7 +51,16 @@ module.exports = async function handler(req, res) {
       const linked = await patients.findOne({ _id: patient.id, workspaceId: "main" });
       if (!linked) return res.status(409).json({ error: "This patient record is not synced to the secure cloud yet. Ask the laboratory to save the record." });
       if (linked.portalUserId && linked.portalUserId !== user.id) {
-        return res.status(409).json({ error: "This patient record is already connected to another account. Contact the laboratory for help." });
+        // A previous provider UUID is not a MongoDB auth user. Safely clear only that obsolete account link
+        // so the patient can reconnect using the newly verified MongoDB account; patient/result data remains.
+        const legacyAccount = await db.collection("auth_users").findOne({ _id: linked.portalUserId });
+        if (legacyAccount) {
+          return res.status(409).json({ error: "This patient record is already connected to another active account. Contact the laboratory for help." });
+        }
+        await patients.updateOne(
+          { _id: patient.id, workspaceId: "main", portalUserId: linked.portalUserId },
+          { $unset: { portalUserId: "", portalEmail: "", portalLinkedAt: "" } }
+        );
       }
       const anotherRecord = await patients.findOne({ workspaceId: "main", portalUserId: user.id, _id: { $ne: patient.id } });
       if (anotherRecord) return res.status(409).json({ error: "One patient portal account can be linked to one patient record. Please contact the laboratory." });
