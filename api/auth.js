@@ -12,7 +12,7 @@ async function issueLink(d,user,purpose){
  await d.collection("auth_tokens").deleteMany({userId:String(user._id),purpose});
  const raw=token(32),expiresAt=new Date(Date.now()+(purpose==="verify"?24:1)*3600000);
  await d.collection("auth_tokens").insertOne({tokenHash:sha(raw),userId:String(user._id),purpose,expiresAt,createdAt:new Date()});
- const deploymentHost=String(process.env.VERCEL_URL||"").replace(/^https?:\\/\\//,"").replace(/\\/$/,"");
+ const deploymentHost=String(process.env.VERCEL_URL||"").replace(/^https?:\/\//,"").replace(/\/$/,"");
  const safeHost=deploymentHost&&/^[a-z0-9.-]+\\.vercel\\.app$/i.test(deploymentHost)&&deploymentHost.includes("talhalabs")?deploymentHost:"talhalabs.vercel.app";
  const url="https://"+safeHost+"/login/?"+(purpose==="verify"?"verify=":"reset=")+encodeURIComponent(raw);
  const html=purpose==="verify" ? '<p>Confirm your email for TALHA LABS Patient Portal.</p><p><a href="'+url+'">Verify email address</a></p><p>This link expires in 24 hours and can be used once.</p>' : '<p>A password reset was requested for your TALHA LABS account.</p><p><a href="'+url+'">Set a new password</a></p><p>This link expires in 1 hour and can be used once.</p>';
