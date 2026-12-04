@@ -65,6 +65,37 @@ module.exports=async function(req,res){
    const u=await users.findOne({email});if(u)try{await issueLink(d,u,"reset");}catch(mailError){console.error("Reset email failed:",mailError.message);}
    return res.status(200).json({ok:true,message:"If the account exists, a password-reset email has been sent."});
   }
+  if(action==="staff-list"){
+   const admin=await requireUser(req,"admin");
+   const staff=await users.find({role:"staff"},{projection:{passwordHash:0,passwordSalt:0}}).sort({createdAt:-1}).toArray();
+   return res.status(200).json({staff:staff.map(u=>({id:String(u._id),name:u.name,email:u.email,position:u.position,department:u.department,createdAt:u.createdAt}))});
+  }
+  if(action==="staff-create"){
+   const admin=await requireUser(req,"admin");
+   const name=String(body.name||"").trim(),position=String(body.position||"").trim(),department=String(body.department||"").trim();
+   if(!name||name.length>100||!email||email.length>254||!position||position.length>120||!department||department.length>80)return res.status(400).json({error:"Complete all staff fields with valid lengths."});
+   if(email===ADMIN_EMAIL)return res.status(400).json({error:"Administrator email cannot be used for staff."});
+   if(await users.findOne({email}))return res.status(409).json({error:"An account with this email already exists."});
+   const temporaryPassword=token(12),p=await hashPassword(temporaryPassword),u={_id:crypto.randomUUID(),email,role:"staff",name,position,department,passwordSalt:p.salt,passwordHash:p.hash,createdAt:new Date(),emailVerifiedAt:new Date(),createdBy:admin.id};
+   await users.insertOne(u);await d.collection("audit_logs").insertOne({action:"staff_account_created",actorId:admin.id,targetEmail:email,at:new Date()});
+   return res.status(201).json({ok:true,temporaryPassword});
+  }
+  if(action==="staff-reset"){
+   const admin=await requireUser(req,"admin"),target=String(body.id||"");
+   const u=await users.findOne({_id:target,role:"staff"});if(!u)return res.status(404).json({error:"Staff account not found."});
+   const temporaryPassword=token(12),p=await hashPassword(temporaryPassword);
+   await users.updateOne({_id:target,role:"staff"},{$set:{passwordSalt:p.salt,passwordHash:p.hash,passwordUpdatedAt:new Date()}});
+   await d.collection("auth_sessions").deleteMany({userId:target});
+   await d.collection("audit_logs").insertOne({action:"staff_password_reset",actorId:admin.id,targetEmail:u.email,at:new Date()});
+   return res.status(200).json({ok:true,temporaryPassword});
+  }
+  if(action==="staff-delete"){
+   const admin=await requireUser(req,"admin"),target=String(body.id||"");
+   const u=await users.findOne({_id:target,role:"staff"});if(!u)return res.status(404).json({error:"Staff account not found."});
+   await users.deleteOne({_id:target,role:"staff"});await d.collection("auth_sessions").deleteMany({userId:target});await d.collection("auth_tokens").deleteMany({userId:target});
+   await d.collection("audit_logs").insertOne({action:"staff_account_deleted",actorId:admin.id,targetEmail:u.email,at:new Date()});
+   return res.status(200).json({ok:true});
+  }
   if(action==="admin-invite"){
    const admin=await requireUser(req,"admin");
    if(!email||email===ADMIN_EMAIL)return res.status(400).json({error:"Enter a patient email address."});
