@@ -236,10 +236,7 @@ function showLogin(message=''){
 }
 async function openWorkspace(user){
  if(!user)throw new Error('Please sign in again.');
- if((user.email||'').trim().toLowerCase()!==ADMIN_EMAIL){
-   window.location.replace('/patient-portal/');
-   return;
- }
+ if(!["admin","staff"].includes(user.role)){window.location.replace('/patient-portal/');return;}
  currentUser=user;
  let hasLocalWorkspace=false;
  try{const local=localStorage.getItem(LOCAL_DB_KEY);hasLocalWorkspace=Boolean(local);db=local?{...structuredClone(seed),...JSON.parse(local)}:structuredClone(seed);}catch(storageError){console.warn('Local cache unavailable; starting with a clean workspace.',storageError);db=structuredClone(seed);}
@@ -269,7 +266,7 @@ async function openWorkspace(user){
 }
 async function bootLabOS(){
  try{const response=await fetch('/api/auth?action=session',{credentials:'same-origin'}),data=await response.json();
-  if(data.user&&data.user.role==='admin'&&data.user.email.toLowerCase()===ADMIN_EMAIL)await openWorkspace(data.user);else showLogin();
+  if(data.user&&['admin','staff'].includes(data.user.role))await openWorkspace(data.user);else showLogin();
  }catch(error){console.error(error);showLogin(error.message||'Unable to load secure dashboard.');}
 }
 document.getElementById('forgotPasswordBtn').addEventListener('click',async()=>{
@@ -294,7 +291,7 @@ document.getElementById('saveNewPasswordBtn').addEventListener('click',async()=>
 document.getElementById('loginForm').addEventListener('submit',async e=>{
  e.preventDefault();const button=document.getElementById('loginButton'),password=document.getElementById('adminPassword').value;
  button.disabled=true;button.textContent='Signing in…';
- try{const r=await fetch('/api/auth?action=login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:document.getElementById('adminEmail').value.trim().toLowerCase(),password})}),d=await r.json();if(!r.ok)throw Error(d.error);if(d.user.role!=='admin')throw Error('This account is not authorized for LabOS.');document.getElementById('adminPassword').value='';await openWorkspace(d.user);}
+ try{const r=await fetch('/api/auth?action=login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:document.getElementById('adminEmail').value.trim().toLowerCase(),password})}),d=await r.json();if(!r.ok)throw Error(d.error);if(!['admin','staff'].includes(d.user.role))throw Error('This account is not authorized for LabOS.');document.getElementById('adminPassword').value='';await openWorkspace(d.user);}
  catch(e){showLogin(e.message||'Sign-in failed.');}
  finally{button.disabled=false;button.textContent='Sign in securely';}
 });
@@ -304,7 +301,7 @@ function id(prefix){return prefix+'-'+Date.now().toString(36)+'-'+Math.random().
 function esc(s=''){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function money(n){return 'PKR '+Number(n||0).toLocaleString('en-PK')}
 function toast(s){const t=document.getElementById('toast');t.textContent=s;t.classList.remove('hidden');setTimeout(()=>t.classList.add('hidden'),2400)}
-function go(page){document.querySelectorAll('.page').forEach(x=>x.classList.add('hidden'));document.getElementById('page-'+page).classList.remove('hidden');document.querySelectorAll('#nav button').forEach(x=>x.classList.toggle('active',x.dataset.page===page));document.getElementById('topTitle').textContent=document.querySelector('#nav button[data-page="'+page+'"]').textContent.trim();document.getElementById('sidebar').classList.remove('open');renderAll()}
+function go(page){document.querySelectorAll('.page').forEach(x=>x.classList.add('hidden'));document.getElementById('page-'+page).classList.remove('hidden');document.querySelectorAll('#nav button').forEach(x=>x.classList.toggle('active',x.dataset.page===page));document.getElementById('topTitle').textContent=document.querySelector('#nav button[data-page="'+page+'"]').textContent.trim();document.getElementById('sidebar').classList.remove('open');renderAll();if(page==="staff")loadStaffAccounts();if(page==="profile")renderProfile();if(page==="notifications")loadNotificationPrefs()}
 document.querySelectorAll('#nav button').forEach(b=>b.addEventListener('click',()=>go(b.dataset.page)));document.getElementById('menuBtn').onclick=()=>document.getElementById('sidebar').classList.toggle('open');
 function patient(id){return db.patients.find(p=>p.id===id)}
 function testsOf(o){return o.items.map(i=>db.tests.find(t=>t.id===i.testId)||i)}
@@ -454,6 +451,33 @@ function renderSettings(){
  const summary=document.getElementById('localHistorySummary');
  if(summary)summary.textContent='Cloud-backed · '+db.patients.length+' patients';
 }
+let staffAccounts=[];
+async function staffRequest(action,data={},method="POST"){
+ const response=await fetch("/api/auth?action="+action,{method,credentials:"same-origin",headers:{"Content-Type":"application/json","X-CSRF-Token":authCookie("tl_csrf")},body:method==="GET"?undefined:JSON.stringify(data)});
+ const result=await response.json().catch(()=>({error:"Invalid response"}));if(!response.ok)throw Error(result.error||"Staff request failed");return result;
+}
+async function loadStaffAccounts(){
+ const box=document.getElementById("staffAccountList");if(!box)return;box.innerHTML='<div class="empty">Loading accounts…</div>';
+ try{const result=await staffRequest("staff-list",{},"GET");staffAccounts=result.staff||[];box.innerHTML=staffAccounts.map(a=>'<div class="patient-row"><div><b>'+esc(a.name)+'</b><div class="muted">'+esc(a.email)+' · '+esc(a.position)+' · '+esc(a.department)+'</div><small class="muted">Joined '+esc(a.createdAt?new Date(a.createdAt).toLocaleDateString():"—")+'</small></div><div class="actions"><button class="btn outline small" onclick="resetStaffPassword(\''+esc(a.id)+'\')">Reset password</button><button class="btn outline small" onclick="deleteStaffAccount(\''+esc(a.id)+'\')">Delete</button></div></div>').join("")||'<div class="empty">No staff accounts yet.</div>';}
+ catch(error){box.innerHTML='<div class="notice">'+esc(error.message)+'</div>';}
+}
+document.getElementById("staffForm").addEventListener("submit",async event=>{
+ event.preventDefault();const form=event.currentTarget,data=new FormData(form),button=form.querySelector("button");button.disabled=true;
+ try{const result=await staffRequest("staff-create",{name:data.get("name").trim(),email:data.get("email").trim().toLowerCase(),position:data.get("position").trim(),department:data.get("department")});form.reset();await loadStaffAccounts();alert("Staff account created. Temporary password (shown once):\n\n"+result.temporaryPassword+"\n\nCopy and share it privately.");toast("Staff account created");}
+ catch(error){toast(error.message||"Staff account creation failed");}finally{button.disabled=false;}
+});
+async function resetStaffPassword(id){
+ if(!confirm("Generate a new temporary password for this staff member?"))return;
+ try{const result=await staffRequest("staff-reset",{id});alert("Temporary password (shown once):\n\n"+result.temporaryPassword+"\n\nShare it privately.");toast("Password reset");}catch(error){toast(error.message||"Password reset failed");}
+}
+async function deleteStaffAccount(id){
+ if(!confirm("Delete this staff account? It will no longer be able to sign in."))return;
+ try{await staffRequest("staff-delete",{id});await loadStaffAccounts();toast("Staff account deleted");}catch(error){toast(error.message||"Account deletion failed");}
+}
+function renderProfile(){const email=document.getElementById("profileEmail"),phone=document.getElementById("profilePhone");if(email)email.textContent=currentUser?.email||ADMIN_EMAIL;if(phone)phone.textContent=db.lab?.phone||"—";}
+function loadNotificationPrefs(){const prefs=db.notificationPrefs||{inApp:true,email:false,weekly:false};document.getElementById("prefInApp").checked=!!prefs.inApp;document.getElementById("prefEmail").checked=!!prefs.email;document.getElementById("prefWeekly").checked=!!prefs.weekly;document.getElementById("notificationStatus").textContent="";}
+document.getElementById("saveNotificationPrefs").onclick=()=>{db.notificationPrefs={inApp:document.getElementById("prefInApp").checked,email:document.getElementById("prefEmail").checked,weekly:document.getElementById("prefWeekly").checked};save();document.getElementById("notificationStatus").textContent="Preferences saved to your workspace.";toast("Preferences saved");};
+
 document.getElementById('patientAuthLinkForm')?.addEventListener('submit',async e=>{
  e.preventDefault();const b=document.getElementById('patientAuthLinkBtn'),status=document.getElementById('patientAuthLinkStatus');b.disabled=true;status.textContent='Sending secure email…';
  try{const r=await fetch('/api/auth?action=admin-invite',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json','X-CSRF-Token':authCookie('tl_csrf')},body:JSON.stringify({email:document.getElementById('patientAuthEmail').value.trim().toLowerCase()})}),d=await r.json();if(!r.ok)throw Error(d.error);status.textContent=d.message;}
