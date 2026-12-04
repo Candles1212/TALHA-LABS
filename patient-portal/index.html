@@ -15,8 +15,9 @@
 <div class="layout">
 <main>
 <section class="card" id="authCard">
-<h2>Patient account</h2><p>Create an account using your email, or sign in if you already registered.</p>
-<form id="authForm"><div class="field"><label for="email">Email address</label><input id="email" type="email" autocomplete="email" required placeholder="Your registered email"></div><div class="field"><label for="password">Password</label><input id="password" type="password" minlength="8" autocomplete="current-password" required placeholder="At least 8 characters"></div><div class="form-actions"><button class="btn" id="signinBtn" type="submit">Sign in</button><button class="btn secondary" id="signupBtn" type="button">Create account</button><button class="btn outline" id="resetBtn" type="button">Forgot password?</button></div></form><div class="error" id="authError" role="alert"></div><div class="success" id="authMessage" role="status"></div><div class="info">For privacy, use the email address recorded by the laboratory. New accounts must verify their email before connecting a patient record.</div>
+<h2>Secure account access</h2><p>Sign in or create your patient account through the single TALHA LABS login page. Your account type is assigned securely after authentication.</p>
+<div class="form-actions"><a class="btn" href="/login/">Open secure sign-in</a><a class="btn secondary" href="/login/">Create patient account</a></div>
+<div class="info">The same sign-in page is used for everyone. The authorized administrator email opens the admin workspace; all other verified accounts open the patient portal.</div>
 </section>
 <section class="card hidden" id="linkCard" style="margin-top:16px"><h2>Connect your patient record</h2><p>Enter the patient reference printed on your receipt and the email registered with the laboratory.</p><form id="linkForm"><div class="field"><label for="patientCode">Patient reference / ID</label><input id="patientCode" required autocomplete="off" placeholder="e.g. TL-P-20261203-123456"></div><div class="field"><label for="linkEmail">Verified email</label><input id="linkEmail" type="email" required readonly></div><button class="btn" id="linkBtn" type="submit">Securely link my record</button></form><div class="error" id="linkError"></div><div class="info" style="margin-top:12px">A patient record can be connected to one account only. If your reference or email does not match, contact the laboratory instead of creating another record.</div></section>
 <section class="hidden" id="reportsSection"><div class="section-head"><div><h2>Your released reports</h2><p id="reportSubtitle">Only reports authorized by the laboratory appear here.</p></div><button class="btn outline" id="refreshBtn">Refresh</button></div><div class="report-grid" id="reportGrid"></div></section>
@@ -66,23 +67,6 @@ function renderReports(){
 }
 function toggleReport(i){const sheet=$('sheet-'+i);sheet.hidden=!sheet.hidden;}
 function printReport(i){document.querySelectorAll('.report-card').forEach(x=>x.classList.remove('print-active'));const card=$('report-'+i);card.classList.add('print-active');$('sheet-'+i).hidden=false;window.print();setTimeout(()=>card.classList.remove('print-active'),700);}
-$('authForm').addEventListener('submit',async e=>{e.preventDefault();message('authError','');message('authMessage','');const email=$('email').value.trim().toLowerCase(),password=$('password').value;$('signinBtn').disabled=true;
- try{const {data,error}=await supabase.auth.signInWithPassword({email,password});if(error)throw error;session=data.session;await loadPortal();}
- catch(err){message('authError',err.message||'Could not sign in.');}
- finally{$('signinBtn').disabled=false;}
-});
-$('signupBtn').onclick=async()=>{
- message('authError','');message('authMessage','');const email=$('email').value.trim().toLowerCase(),password=$('password').value;
- if(!email||password.length<8){message('authError','Enter your email and a password with at least 8 characters.');return;}
- $('signupBtn').disabled=true;
- try{const {data,error}=await supabase.auth.signUp({email,password,options:{emailRedirectTo:'https://talhalabs.vercel.app/patient-portal/'}});
- if(error)throw error;
- if(data.session){session=data.session;await loadPortal();}
- else message('authMessage','Account created. Check your email, verify the address, then return here and sign in.');}
- catch(err){message('authError',err.message||'Account registration failed.');}
- finally{$('signupBtn').disabled=false;}
-};
-$('resetBtn').onclick=async()=>{const email=$('email').value.trim();if(!email){message('authError','Enter your email address first.');return;}const {error}=await supabase.auth.resetPasswordForEmail(email,{redirectTo:'https://talhalabs.vercel.app/login/'});message(error?'authError':'authMessage',error?.message||'If the account exists, a password reset email has been sent.');};
 $('linkForm').addEventListener('submit',async e=>{e.preventDefault();message('linkError','');$('linkBtn').disabled=true;try{await api('/api/patient-portal','POST',{patientCode:$('patientCode').value,email:$('linkEmail').value});await loadPortal();}catch(err){message('linkError',err.message||'Could not connect the patient record.');}finally{$('linkBtn').disabled=false;}});
 $('refreshBtn').onclick=loadPortal;
 $('logoutBtn').onclick=async()=>{await supabase.auth.signOut();window.location.replace('/login/');};
