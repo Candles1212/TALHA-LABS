@@ -23,7 +23,7 @@ async function mongoDb() {
 
 async function authenticate(req) {
   const { requireUser } = require("../lib/mongodb-auth");
-  return requireUser(req, "admin");
+  const user = await requireUser(req);\n  if (!["admin", "staff"].includes(user.role)) { const error = new Error("LabOS access is not authorized."); error.status = 403; throw error; }\n  return user;
 }
 
 function validWorkspace(value) {
@@ -56,7 +56,7 @@ module.exports = async function handler(req, res) {
       });
     }
 
-    if (req.method === "DELETE") {
+    if (req.method === "DELETE") {\n      if (user.role !== "admin") return res.status(403).json({ error: "Only the administrator can delete cloud or audit data." });
       if (req.body?.action === "clear_audit_logs") {
         if (req.body.confirmAuditClear !== "TALHA_LABS_CLEAR_AUDIT_LOGS") {
           return res.status(400).json({ error: "Audit-log cleanup confirmation is missing." });
