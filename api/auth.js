@@ -32,9 +32,17 @@ module.exports=async function(req,res){
   if(action==="register"){
    if(!email||email.length>254||password.length<10)return res.status(400).json({error:"Enter a valid email and a password of at least 10 characters."});
    if(email===ADMIN_EMAIL)return res.status(403).json({error:"This address is reserved for the administrator."});
+   if(!process.env.RESEND_API_KEY||!process.env.RESEND_FROM)return res.status(503).json({error:"Patient registration email is not configured. Please contact the laboratory administrator."});
    if(await users.findOne({email}))return res.status(409).json({error:"Account already exists. Sign in or request a reset link."});
    const p=await hashPassword(password),u={_id:crypto.randomUUID(),email,role:"patient",passwordSalt:p.salt,passwordHash:p.hash,createdAt:new Date(),emailVerifiedAt:null};
-   await users.insertOne(u);await issueLink(d,u,"verify");
+   await users.insertOne(u);
+   try{await issueLink(d,u,"verify");}
+   catch(mailError){
+    await users.deleteOne({_id:u._id});
+    await d.collection("auth_tokens").deleteMany({userId:String(u._id),purpose:"verify"});
+    console.error("Patient verification email failed:",mailError.message);
+    return res.status(503).json({error:"Verification email could not be sent. No account was saved; please try again later or contact the laboratory."});
+   }
    return res.status(201).json({ok:true,message:"Account created. Check your email to verify before signing in."});
   }
   if(action==="bootstrap-admin"){
