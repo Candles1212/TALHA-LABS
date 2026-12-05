@@ -49,3 +49,17 @@ body[data-portal="admin"] .reset-grid>.panel{display:flex;flex-direction:column;
 body[data-portal="admin"] .reset-grid h3{margin:0;color:var(--adm-blue);font-size:16px}
 body[data-portal="admin"] .reset-grid p{font-size:12px;line-height:1.65;min-height:42px}
 body[data-portal="admin"] .reset-grid .btn{margin-top:auto}
+
+/* Reset patient picker: readable selectable roster */
+body[data-portal="admin"] .reset-patient-toolbar{display:flex;flex-wrap:wrap;align-items:center;gap:12px;width:100%;margin:8px 0 12px}
+body[data-portal="admin"] #reset-patient-search{flex:1 1 220px;min-width:0;padding:11px 13px;border:1px solid #dce5d4;border-radius:11px;background:#fff;font:inherit;font-size:13px}
+body[data-portal="admin"] .reset-select-all{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:650;color:var(--adm-blue)}
+body[data-portal="admin"] .reset-patient-list{width:100%;max-height:330px;overflow:auto;border:1px solid #e1e8dc;border-radius:14px;background:#fbfcf9;padding:7px}
+body[data-portal="admin"] .reset-patient-row{display:flex;align-items:center;gap:12px;width:100%;padding:12px;border-radius:10px;cursor:pointer;border-bottom:1px solid #edf1e9}
+body[data-portal="admin"] .reset-patient-row:last-child{border-bottom:0}
+body[data-portal="admin"] .reset-patient-row:hover{background:#f0f6e7}
+body[data-portal="admin"] .reset-patient-row input,body[data-portal="admin"] .reset-select-all input{width:17px;height:17px;accent-color:#668b25;flex:0 0 auto}
+body[data-portal="admin"] .reset-patient-info{display:flex;flex-direction:column;gap:4px;min-width:0}
+body[data-portal="admin"] .reset-patient-info strong{font-size:13px;color:var(--adm-blue);overflow-wrap:anywhere}
+body[data-portal="admin"] .reset-patient-info small{font-size:11px;color:var(--adm-muted);overflow-wrap:anywhere}
+body[data-portal="admin"] #reset-selected-count{margin:10px 0;font-weight:650}
