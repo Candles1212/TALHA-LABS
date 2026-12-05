@@ -41,3 +41,11 @@ body[data-portal="admin"] .footer{color:#98a28f}
 @media(prefers-reduced-motion:reduce){body[data-portal="admin"] *,body[data-portal="admin"] *:before,body[data-portal="admin"] *:after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
 
 body[data-portal="admin"] [hidden]{display:none!important}.admin-view-title{padding:3px 4px 12px;animation:admRise .35s both}.admin-view-title span{font-size:10px;font-weight:800;letter-spacing:1.6px;color:var(--adm-green-deep)}.admin-view-title h2{margin:6px 0;color:var(--adm-blue);font-size:25px;letter-spacing:-.8px}.admin-view-title p{margin:0;color:var(--adm-muted);font-size:13px}.patient-record-list{width:100%;grid-column:1/-1}.patient-record-list .btn.light{font-size:11px;padding:7px 10px}.admin-menu{padding-bottom:10px}
+
+body[data-portal="admin"] .btn.danger{background:#b42336!important;color:#fff!important;box-shadow:0 7px 18px rgba(180,35,54,.15)}
+body[data-portal="admin"] .btn.danger:hover{background:#8f1728!important}
+body[data-portal="admin"] .reset-grid{gap:16px}
+body[data-portal="admin"] .reset-grid>.panel{display:flex;flex-direction:column;align-items:flex-start;gap:12px}
+body[data-portal="admin"] .reset-grid h3{margin:0;color:var(--adm-blue);font-size:16px}
+body[data-portal="admin"] .reset-grid p{font-size:12px;line-height:1.65;min-height:42px}
+body[data-portal="admin"] .reset-grid .btn{margin-top:auto}
