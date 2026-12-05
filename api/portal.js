@@ -138,7 +138,8 @@ async function handler(req, res) {
       const name = clean(body.name, 160), code = clean(body.code, 40).toUpperCase();
       const price = Number(body.price);
       if (!name || !Number.isFinite(price) || price < 0) return send(res, 400, { error: 'Enter a test name and valid non-negative rate.' });
-      const doc = { name, code: code || undefined, category: clean(body.category, 100) || null, price, isActive: true, createdBy: who.user.id, createdAt: new Date() };
+      const doc = { name, category: clean(body.category, 100) || null, price, isActive: true, createdBy: who.user.id, createdAt: new Date() };
+      if (code) doc.code = code;
       await tests.insertOne(doc);
       await audit(db, who, 'test.created', { testName: name });
       return send(res, 201, { test: doc });
@@ -218,13 +219,16 @@ async function handler(req, res) {
       if (!who.user.email_confirmed_at && !who.user.confirmed_at) return send(res, 403, { error: 'Verify your account email before viewing patient records.' });
       let patient = await patients.findOne({ linkedUserId: who.user.id });
       if (!patient) {
-        patient = await patients.findOne({ emailNormalized: who.email });
-        if (patient) await patients.updateOne({ _id: patient._id, linkedUserId: null }, { $set: { linkedUserId: who.user.id, linkedAt: new Date() } });
+        patient = await patients.findOne({ emailNormalized: who.email, linkedUserId: null });
+        if (patient) {
+          const linked = await patients.updateOne({ _id: patient._id, linkedUserId: null }, { $set: { linkedUserId: who.user.id, linkedAt: new Date() } });
+          if (!linked.matchedCount) patient = null;
+        }
       }
       if (!patient) return send(res, 200, { patient: null, orders: [], reports: [] });
       const [patientOrders, patientReports] = await Promise.all([
         orders.find({ patientId: patient._id }, { projection: { orderNumber: 1, status: 1, total: 1, paymentStatus: 1, createdAt: 1 } }).sort({ createdAt: -1 }).limit(30).toArray(),
-        results.find({ patientId: patient._id, isVerified: true }, { projection: { testName: 1, value: 1, verifiedAt: 1, orderNumber: 1, reviewerNote: 1 } }).sort({ verifiedAt: -1 }).limit(50).toArray()
+        results.find({ patientId: patient._id, isVerified: true }, { projection: { testName: 1, value: 1, verifiedAt: 1, orderNumber: 1 } }).sort({ verifiedAt: -1 }).limit(50).toArray()
       ]);
       return send(res, 200, { patient: { patientCode: patient.patientCode }, orders: patientOrders, reports: patientReports });
     }
