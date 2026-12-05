@@ -26,9 +26,10 @@
       var query=await client.from('profiles').select('role').eq('user_id',session.user.id).maybeSingle();
       if(query.data){profile=query.data;break;}
       lastError=query.error;
+      if(lastError){console.error('Profile lookup failed:',lastError.code,lastError.message,lastError.details,lastError.hint);}
       await new Promise(function(resolve){setTimeout(resolve,650);});
     }
-    if(!profile){throw new Error(lastError ? 'Your account profile is not ready. Please contact the lab administrator.' : 'Your account profile was not created. Please contact the lab administrator.');}
+    if(!profile){throw new Error(lastError ? 'Profile lookup error ('+(lastError.code||'unknown')+'): '+lastError.message+(lastError.hint?' — '+lastError.hint:'') : 'No profile row was found for this account yet. The profile creation trigger needs repair.');}
     if(profile.role==='admin'){window.location.replace('/admin/');}
     else{window.location.replace('/patient/');}
   }
