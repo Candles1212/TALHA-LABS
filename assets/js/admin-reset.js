@@ -5,35 +5,53 @@ const supabase=window.supabase.createClient('https://krexofxtprmcqkdwlqxq.supaba
 const session=(await supabase.auth.getSession()).data.session;
 const token=session?.access_token;if(!token)return;
 const msg=document.getElementById('reset-msg');
-const select=document.getElementById('reset-patient-select');
+const list=document.getElementById('reset-patient-list');
+const search=document.getElementById('reset-patient-search');
+const selectAll=document.getElementById('reset-patient-select-all');
 const count=document.getElementById('reset-selected-count');
+let patients=[];
+function selectedIds(){return [...list.querySelectorAll('input[data-patient-id]:checked')].map(x=>x.dataset.patientId);}
+function updateCount(){
+ const checked=selectedIds().length;
+ count.textContent=checked+' of '+patients.length+' patient(s) selected.';
+ selectAll.checked=patients.length>0&&checked===patients.length;
+ selectAll.indeterminate=checked>0&&checked<patients.length;
+}
+function renderPatients(){
+ const term=(search.value||'').trim().toLowerCase();list.replaceChildren();
+ const visible=patients.filter(p=>[p.fullName,p.patientCode,p.email].some(v=>String(v||'').toLowerCase().includes(term)));
+ if(!visible.length){const empty=document.createElement('p');empty.className='muted';empty.textContent=patients.length?'No matching patients.':'No patient records found.';list.appendChild(empty);updateCount();return;}
+ visible.forEach(patient=>{
+  const row=document.createElement('label');row.className='reset-patient-row';
+  const checkbox=document.createElement('input');checkbox.type='checkbox';checkbox.dataset.patientId=patient._id;checkbox.checked=patient._selected===true;
+  checkbox.addEventListener('change',()=>{patient._selected=checkbox.checked;updateCount();});
+  const info=document.createElement('span');info.className='reset-patient-info';
+  const name=document.createElement('strong');name.textContent=patient.fullName||'Unnamed patient';
+  const details=document.createElement('small');details.textContent=(patient.patientCode||'No patient code')+(patient.email?' · '+patient.email:' · No email');
+  info.append(name,details);row.append(checkbox,info);list.appendChild(row);
+ });
+ updateCount();
+}
 async function loadPatients(){
- if(!select)return;
  try{
   const response=await fetch('/api/portal?action=patients',{headers:{Authorization:'Bearer '+token}});
   const data=await response.json();if(!response.ok)throw new Error(data.error||'Could not load patients');
-  select.replaceChildren();
-  (data.patients||[]).forEach(patient=>{
-   const option=document.createElement('option');option.value=patient._id;
-   option.textContent=(patient.fullName||'Unnamed')+' · '+(patient.patientCode||'No code')+(patient.email?' · '+patient.email:'');
-   select.appendChild(option);
-  });
-  updateCount();
- }catch(error){select.innerHTML='<option disabled>Unable to load patient list</option>';count.textContent=error.message;}
+  patients=(data.patients||[]).map(p=>({...p,_selected:false}));renderPatients();
+ }catch(error){list.textContent=error.message;count.textContent='Patient list could not load.';}
 }
-function updateCount(){const n=[...select.selectedOptions].length;count.textContent=n?n+' patient(s) selected.':'No patients selected.';}
-select?.addEventListener('change',updateCount);
+search?.addEventListener('input',renderPatients);
+selectAll?.addEventListener('change',()=>{patients.forEach(p=>p._selected=selectAll.checked);renderPatients();});
 document.getElementById('reset-selected-patients')?.addEventListener('click',async()=>{
- const patientIds=[...select.selectedOptions].map(o=>o.value);
- if(!patientIds.length){alert('Please select at least one patient.');return;}
+ const patientIds=selectedIds();
+ if(!patientIds.length){alert('Tick at least one patient in the list first.');return;}
  await runReset({action:'resetSelectedPatients',label:'SELECTED PATIENTS',patientIds},document.getElementById('reset-selected-patients'));
 });
 async function runReset(config,button){
  const {action,label,patientIds}=config;
- const names=patientIds?.length?' '+patientIds.length+' selected patient(s), plus their linked orders and results':' '+label;
- if(!confirm('PERMANENT RESET\\n\\nThis will erase:'+names+'. This cannot be undone. Continue?'))return;
+ const scope=patientIds?.length?patientIds.length+' selected patient(s) and their linked orders/results':label;
+ if(!confirm('PERMANENT RESET\n\nThis will erase '+scope+'. This cannot be undone. Continue?'))return;
  const phrase='RESET '+label;
- const typed=prompt('To confirm, type exactly:\\n'+phrase);
+ const typed=prompt('To confirm, type exactly:\n'+phrase);
  if(typed!==phrase){alert('Confirmation did not match. No data was erased.');return;}
  button.disabled=true;const original=button.textContent;button.textContent='Resetting…';
  try{
