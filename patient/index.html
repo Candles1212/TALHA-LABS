@@ -1,1 +1,53 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Patient Portal | Talha LABS</title><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet"><link rel="stylesheet" href="/assets/css/portal.css"><link rel="stylesheet" href="/assets/css/portal-enhancements.css"><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script></head><body data-portal="patient"><header class="top"><a class="brand" href="/">Talha <span>LABS</span><small>PATIENT PORTAL</small></a><div class="top-actions"><a class="btn light" href="/">Website</a><button class="btn" id="signout">Sign out</button></div></header><main class="wrap"><section class="welcome"><div><h1>Your health reports, in one place.</h1><div class="muted">Welcome, <strong id="person">Patient</strong> · <span id="email"></span></div></div></section><div id="notice" class="notice">Checking your secure patient access…</div><section class="cards"><article class="stat"><label>Patient reference</label><strong id="patient-code" style="font-size:20px">Not linked</strong></article><article class="stat"><label>Secure access</label><strong style="font-size:20px">Active</strong><p class="muted">Your account session</p></article></section><section class="panel"><h2>Recent lab orders</h2><div id="orders"><div class="empty">Loading your orders…</div></div></section><section class="panel"><h2>Verified reports</h2><div id="reports"><div class="empty">Loading your reports…</div></div><p class="muted" style="font-size:12px;margin-top:14px">For medical interpretation, please consult your qualified healthcare professional.</p></section><div class="notice">If your patient record is not yet linked, contact the laboratory reception and provide your patient reference securely.</div></main><footer class="footer">Talha LABS · Your health information is private</footer><script src="/assets/js/portal.js"></script></body></html>
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Patient Portal | Talha LABS</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/css/portal.css">
+<link rel="stylesheet" href="/assets/css/portal-enhancements.css">
+<link rel="stylesheet" href="/assets/css/patient-dashboard-modern.css">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body data-portal="patient">
+<header class="top">
+  <a class="brand" href="/">Talha <span>LABS</span><small>PATIENT PORTAL</small></a>
+  <div class="top-actions"><a class="btn light" href="/">Website</a><button class="btn" id="signout">Sign out</button></div>
+</header>
+<main class="wrap">
+  <section class="welcome patient-hero">
+    <div class="patient-hero-copy">
+      <p class="hero-eyebrow"><span class="pulse-dot" aria-hidden="true"></span> Your secure health space</p>
+      <h1>Your health reports,<br>all in one place.</h1>
+      <p class="hero-subtitle">A simple, private place to follow your lab orders and access verified reports whenever you need them.</p>
+      <div class="patient-identity"><span class="identity-avatar" aria-hidden="true">TL</span><span>Welcome, <strong id="person">Patient</strong><span aria-hidden="true"> · </span><span id="email"></span></span></div>
+    </div>
+    <div class="patient-graphic" aria-hidden="true">
+      <div class="graphic-orbit"></div>
+      <div class="graphic-core">
+        <svg viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M60 20C42 20 28 34 28 52C16 54 12 64 17 75C22 86 34 91 47 91H76C94 91 106 79 106 63C106 48 95 38 81 36C76 26 68 20 60 20Z" fill="#E6F0CF"/>
+          <path d="M60 31V81M35 56H85" stroke="#6D9E20" stroke-width="5" stroke-linecap="round"/>
+          <path d="M24 66H42L50 51L62 74L70 61H97" stroke="#3536A0" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="60" cy="56" r="39" stroke="#A6D343" stroke-width="2" stroke-dasharray="4 7"/>
+        </svg>
+      </div>
+      <span class="graphic-tag">Private · Verified · Yours</span>
+    </div>
+  </section>
+  <div id="notice" class="notice">Checking your secure patient access…</div>
+  <section class="cards" aria-label="Patient account overview">
+    <article class="stat"><label>Patient reference</label><strong id="patient-code" style="font-size:20px">Not linked</strong><p class="muted">Your laboratory ID</p></article>
+    <article class="stat"><label>Secure access</label><strong style="font-size:20px">Active</strong><p class="muted">Your account session</p></article>
+  </section>
+  <section class="panel"><h2>Recent lab orders</h2><div id="orders"><div class="empty">Loading your orders…</div></div></section>
+  <section class="panel"><h2>Verified reports</h2><div id="reports"><div class="empty">Loading your reports…</div></div><p class="muted" style="font-size:12px;margin-top:14px">For medical interpretation, please consult your qualified healthcare professional.</p></section>
+  <div class="notice">If your patient record is not yet linked, contact the laboratory reception and provide your patient reference securely.</div>
+</main>
+<footer class="footer">Talha LABS · Your health information is private</footer>
+<script src="/assets/js/portal.js"></script>
+</body>
+</html>
