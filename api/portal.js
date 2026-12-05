@@ -139,9 +139,42 @@ async function handler(req, res) {
       ]);
       return send(res, 200, { counts: { patients: patientCount, tests: testCount, orders: orderCount, results: resultCount }, orders: recentOrders, tests: catalog });
     }
+    async function syncSignedInPatient() {
+      if (who.admin) return null;
+      const userId = who.user.id;
+      let patient = await patients.findOne({ linkedUserId: userId });
+      if (patient) return patient;
+      // Attach an existing admin-created record when its verified email matches.
+      if (who.email) {
+        patient = await patients.findOne({ emailNormalized: who.email, linkedUserId: null });
+        if (patient) {
+          const linked = await patients.updateOne({ _id: patient._id, linkedUserId: null }, { $set: { linkedUserId: userId, linkedAt: new Date(), accountCreatedAt: new Date() } });
+          if (linked.matchedCount) return await patients.findOne({ _id: patient._id });
+        }
+      }
+      const profileName = clean(who.profile.full_name || who.user.user_metadata?.full_name, 140);
+      const fullName = profileName || (who.email ? who.email.split('@')[0] : 'Patient');
+      const patientCode = 'TL-' + Date.now().toString().slice(-8) + '-' + Math.floor(100 + Math.random() * 900);
+      const doc = {
+        patientCode, fullName, email: who.email || null, emailNormalized: who.email || null,
+        phone: null, ageYears: null, gender: null, address: null,
+        linkedUserId: userId, accountCreatedAt: new Date(), accountSource: 'self-registration',
+        createdBy: userId, createdAt: new Date()
+      };
+      try {
+        await patients.insertOne(doc);
+        await audit(db, who, 'patient.account_registered', { patientCode });
+        return doc;
+      } catch (error) {
+        // Concurrent sign-in can race; recover by looking up the linked account.
+        const existing = await patients.findOne({ linkedUserId: userId });
+        if (existing) return existing;
+        throw error;
+      }
+    }
     if (action === 'patients' && req.method === 'GET') {
       requireAdmin(who);
-      const list = await patients.find({}, { projection: { patientCode: 1, fullName: 1, email: 1, phone: 1, ageYears: 1, gender: 1, createdAt: 1 } }).sort({ fullName: 1 }).limit(500).toArray();
+      const list = await patients.find({}, { projection: { patientCode: 1, fullName: 1, email: 1, phone: 1, ageYears: 1, gender: 1, createdAt: 1, accountCreatedAt: 1, accountSource: 1, linkedUserId: 1 } }).sort({ fullName: 1 }).limit(500).toArray();
       return send(res, 200, { patients: list });
     }
     if (action === 'orderOptions' && req.method === 'GET') {
@@ -278,15 +311,7 @@ async function handler(req, res) {
     }
     if (action === 'patientPortal' && req.method === 'GET') {
       if (!who.user.email_confirmed_at && !who.user.confirmed_at) return send(res, 403, { error: 'Verify your account email before viewing patient records.' });
-      let patient = await patients.findOne({ linkedUserId: who.user.id });
-      if (!patient) {
-        patient = await patients.findOne({ emailNormalized: who.email, linkedUserId: null });
-        if (patient) {
-          const linked = await patients.updateOne({ _id: patient._id, linkedUserId: null }, { $set: { linkedUserId: who.user.id, linkedAt: new Date() } });
-          if (!linked.matchedCount) patient = null;
-        }
-      }
-      if (!patient) return send(res, 200, { patient: null, orders: [], reports: [] });
+      const patient = await syncSignedInPatient();
       const [patientOrders, patientReports] = await Promise.all([
         orders.find({ patientId: patient._id }, { projection: { orderNumber: 1, status: 1, total: 1, paymentStatus: 1, createdAt: 1 } }).sort({ createdAt: -1 }).limit(30).toArray(),
         results.find({ patientId: patient._id, isVerified: true }, { projection: { testName: 1, value: 1, verifiedAt: 1, orderNumber: 1, createdAt: 1 } }).sort({ verifiedAt: -1 }).limit(50).toArray()
