@@ -94,27 +94,43 @@ async function handler(req, res) {
 
     if (action.startsWith('reset') && req.method === 'POST') {
       requireAdmin(who);
-      const resetMap = {
-        resetPatients: ['patients', 'patient records'],
-        resetPatientEmails: ['patients', 'patient email and portal-link fields'],
-        resetTestCatalog: ['test_catalog', 'test catalog'],
-        resetOrders: ['orders', 'orders and billing'],
-        resetReports: ['results', 'reports and result records'],
-        resetAuditLogs: ['audit_logs', 'audit log history'],
-        resetAdminData: null
-      };
-      if (!Object.prototype.hasOwnProperty.call(resetMap, action)) return send(res, 400, { error: 'Unknown reset category.' });
       const labels = {
-        resetPatients: 'PATIENT RECORDS', resetPatientEmails: 'PATIENT EMAILS',
-        resetTestCatalog: 'TEST CATALOG', resetOrders: 'ORDERS AND BILLING',
-        resetReports: 'REPORTS AND RESULTS', resetAuditLogs: 'AUDIT LOGS',
+        resetAllPatientsData: 'ALL PATIENTS DATA',
+        resetSelectedPatients: 'SELECTED PATIENTS',
+        resetPatientEmails: 'PATIENT EMAILS',
+        resetTestCatalog: 'TEST CATALOG',
+        resetOrders: 'ORDERS AND BILLING',
+        resetReports: 'REPORTS AND RESULTS',
+        resetAuditLogs: 'AUDIT LOGS',
         resetAdminData: 'ALL ADMIN-ENTERED DATA'
       };
-      if (clean(body.confirmation, 80) !== 'RESET ' + labels[action]) {
+      if (!Object.prototype.hasOwnProperty.call(labels, action)) return send(res, 400, { error: 'Unknown reset category.' });
+      if (clean(body.confirmation, 100) !== 'RESET ' + labels[action]) {
         return send(res, 400, { error: 'Confirmation phrase did not match. Nothing was erased.' });
       }
       let affected = 0;
-      if (action === 'resetPatientEmails') {
+      if (action === 'resetAllPatientsData') {
+        const patientIds = await patients.find({}, { projection: { _id: 1 } }).toArray();
+        const ids = patientIds.map(p => p._id);
+        const [p, o, r] = await Promise.all([
+          patients.deleteMany({}), orders.deleteMany({ patientId: { $in: ids } }),
+          results.deleteMany({ patientId: { $in: ids } })
+        ]);
+        affected = p.deletedCount + o.deletedCount + r.deletedCount;
+      } else if (action === 'resetSelectedPatients') {
+        const rawIds = Array.isArray(body.patientIds) ? body.patientIds.slice(0, 100) : [];
+        const ids = [...new Set(rawIds.map(oid).filter(Boolean).map(String))].map(oid).filter(Boolean);
+        if (!ids.length) return send(res, 400, { error: 'Select at least one valid patient. Nothing was erased.' });
+        const selected = await patients.find({ _id: { $in: ids } }, { projection: { _id: 1 } }).toArray();
+        const validIds = selected.map(p => p._id);
+        if (!validIds.length) return send(res, 404, { error: 'Selected patients were not found.' });
+        const [p, o, r] = await Promise.all([
+          patients.deleteMany({ _id: { $in: validIds } }),
+          orders.deleteMany({ patientId: { $in: validIds } }),
+          results.deleteMany({ patientId: { $in: validIds } })
+        ]);
+        affected = p.deletedCount + o.deletedCount + r.deletedCount;
+      } else if (action === 'resetPatientEmails') {
         const result = await patients.updateMany({}, { $set: { email: null, emailNormalized: null, linkedUserId: null, updatedAt: new Date() } });
         affected = result.modifiedCount;
       } else if (action === 'resetAdminData') {
@@ -123,10 +139,13 @@ async function handler(req, res) {
           affected += result.deletedCount;
         }
       } else {
-        const result = await db.collection(resetMap[action][0]).deleteMany({});
+        const collection = ({
+          resetTestCatalog: 'test_catalog', resetOrders: 'orders',
+          resetReports: 'results', resetAuditLogs: 'audit_logs'
+        })[action];
+        const result = await db.collection(collection).deleteMany({});
         affected = result.deletedCount;
       }
-      // Keep a fresh audit entry documenting the reset, even when old audit history was cleared.
       await audit(db, who, 'admin.reset', { category: labels[action], affected });
       return send(res, 200, { ok: true, category: labels[action], affected, message: 'Reset completed. ' + affected + ' record(s) affected.' });
     }
