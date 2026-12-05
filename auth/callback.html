@@ -31,7 +31,12 @@
     }
     if(!profile){throw new Error(lastError ? 'Profile lookup error ('+(lastError.code||'unknown')+'): '+lastError.message+(lastError.hint?' — '+lastError.hint:'') : 'No profile row was found for this account yet. The profile creation trigger needs repair.');}
     if(profile.role==='admin'){window.location.replace('/admin/');}
-    else{window.location.replace('/patient/');}
+    else{
+      // Create/link the MongoDB patient record immediately after verified sign-in.
+      try{await fetch('/api/portal?action=patientPortal',{headers:{Authorization:'Bearer '+session.access_token}});}
+      catch(syncError){console.warn('Patient record sync will retry in the portal:',syncError);}
+      window.location.replace('/patient/');
+    }
   }
   run().catch(function(error){fail(error.message||'Sign-in failed. Please try again.');});
 })();
