@@ -1,13 +1,31 @@
 (function(){'use strict';
 const URL='https://krexofxtprmcqkdwlqxq.supabase.co',KEY='sb_publishable_zAkPfUsGfUQUK_1VmpW-FA_AJ4gmSpQ',auth=window.supabase.createClient(URL,KEY),admin=document.body.dataset.portal==='admin',$=id=>document.getElementById(id);
 let session, pendingVerification=[];
+/* Sign-out is wired before any auth/profile/API request so a failed dashboard load
+   cannot leave the user trapped in the portal. */
+function wireSignOut(){
+ const button=$('signout');if(!button||button.dataset.signoutWired==='1')return;
+ button.dataset.signoutWired='1';
+ button.addEventListener('click',async function(event){
+  event.preventDefault();
+  if(button.dataset.signingOut==='1')return;
+  button.dataset.signingOut='1';button.disabled=true;button.textContent='Signing out…';
+  try{await Promise.race([auth.auth.signOut({scope:'local'}),new Promise(resolve=>setTimeout(resolve,1800))]);}
+  catch(error){console.warn('Local sign-out cleanup:',error?.message||error);}
+  finally{
+   try{for(const storage of [localStorage,sessionStorage]){for(let i=storage.length-1;i>=0;i--){const key=storage.key(i);if(key&&/^sb-.+-auth-token$/.test(key))storage.removeItem(key);}}}catch(_){}
+   session=null;location.href='/login.html?logged_out=1';
+  }
+ });
+}
+wireSignOut();
 function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 function date(v){return v?new Date(v).toLocaleDateString():'—';}
 function table(rows,cols){if(!rows?.length)return '<div class="empty">No records found yet.</div>';return '<div class="table-wrap"><table><thead><tr>'+cols.map(c=>'<th>'+c[0]+'</th>').join('')+'</tr></thead><tbody>'+rows.map(r=>'<tr>'+cols.map(c=>'<td>'+esc(c[1](r))+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>';}
 function msg(id,text,err=false){const el=$(id);if(!el)return;el.hidden=false;el.textContent=text;el.classList.toggle('error',err);}
 function opt(el,rows,label,value='_id'){el.innerHTML='<option value="">Choose…</option>'+rows.map(r=>'<option value="'+esc(r[value])+'">'+esc(label(r))+'</option>').join('');}
 async function api(action,method='GET',data={}){const token=session?.access_token;if(!token)throw new Error('Session expired. Please sign in again.');const url='/api/portal?action='+encodeURIComponent(action);const response=await fetch(url,{method,headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},...(method==='POST'?{body:JSON.stringify(data)}:{})});let result={};try{result=await response.json();}catch{}if(!response.ok)throw new Error(result.error||'Request failed ('+response.status+').');return result;}
-async function init(){const {data,error}=await auth.auth.getSession();session=data?.session;if(error||!session){location.replace('/login.html');return;}const {data:profile,error:pe}=await auth.from('profiles').select('role,full_name,email').eq('user_id',session.user.id).maybeSingle();if(pe||!profile){$('notice').textContent='Profile lookup failed: '+(pe?.message||'profile missing');$('notice').classList.add('error');return;}if(admin&&(profile.role!=='admin'||session.user.email?.toLowerCase()!=='candles2101@gmail.com')){location.replace('/patient/');return;}if(!admin&&profile.role==='admin'){location.replace('/admin/');return;}$('person').textContent=profile.full_name||session.user.email;$('email').textContent=session.user.email;$('notice').textContent=admin?'Administrator access confirmed. Data is served through the secure MongoDB API.':'Signed in securely. Your records are restricted to your verified account.';$('signout').addEventListener('click',async function(event){event.preventDefault();const button=$('signout');if(button.dataset.signingOut==='1')return;button.dataset.signingOut='1';button.disabled=true;button.textContent='Signing out…';try{const result=await Promise.race([auth.auth.signOut({scope:'local'}),new Promise(resolve=>setTimeout(()=>resolve({error:new Error('Sign-out request timed out')}),3500))]);if(result&&result.error)console.warn('Remote sign-out issue; clearing local session:',result.error.message);}catch(error){console.warn('Sign-out issue; clearing local session:',error&&error.message);}finally{try{const keys=Object.keys(localStorage);keys.forEach(key=>{if(/^sb-.+-auth-token$/.test(key))localStorage.removeItem(key);});}catch(_){}try{Object.keys(sessionStorage).forEach(key=>{if(/^sb-.+-auth-token$/.test(key))sessionStorage.removeItem(key);});}catch(_){}session=null;location.replace('/login.html?logged_out=1');}});if(admin)await adminInit();else await patientInit();}
+async function init(){const {data,error}=await auth.auth.getSession();session=data?.session;if(error||!session){location.replace('/login.html');return;}const {data:profile,error:pe}=await auth.from('profiles').select('role,full_name,email').eq('user_id',session.user.id).maybeSingle();if(pe||!profile){$('notice').textContent='Profile lookup failed: '+(pe?.message||'profile missing');$('notice').classList.add('error');return;}if(admin&&(profile.role!=='admin'||session.user.email?.toLowerCase()!=='candles2101@gmail.com')){location.replace('/patient/');return;}if(!admin&&profile.role==='admin'){location.replace('/admin/');return;}$('person').textContent=profile.full_name||session.user.email;$('email').textContent=session.user.email;$('notice').textContent=admin?'Administrator access confirmed. Data is served through the secure MongoDB API.':'Signed in securely. Your records are restricted to your verified account.';if(admin)await adminInit();else await patientInit();}
 function renderVerificationReports(){
  const patientSelect=$('verify-patient'),reportSelect=$('verify-result'),preview=$('verify-preview');if(!patientSelect||!reportSelect||!preview)return;
  const patientId=patientSelect.value;
@@ -32,7 +50,21 @@ $('result-form').onsubmit=async e=>{e.preventDefault();try{await api('enterResul
 $('link-form').onsubmit=async e=>{e.preventDefault();try{const d=await api('setPatientEmail','POST',{patientId:$('link-patient').value,email:$('link-email').value.trim()});msg('link-msg',d.message);e.target.reset();await loadSelects();}catch(x){msg('link-msg',x.message,true);}};
 $('status-form').onsubmit=async e=>{e.preventDefault();try{await api('updateOrder','POST',{orderId:$('status-order').value,status:$('status-value').value});msg('status-msg','Order status updated in MongoDB.');await refresh();await loadSelects();}catch(x){msg('status-msg',x.message,true);}};
 $('verify-patient').addEventListener('change',()=>{renderVerificationReports();});$('verify-result').addEventListener('change',showVerificationPreview);\n$('verify-form').onsubmit=async e=>{e.preventDefault();try{await api('verifyResult','POST',{resultId:$('verify-result').value,note:$('verify-notes').value.trim()});msg('verify-msg','Report verified and released to the patient portal.');e.target.reset();await loadSelects();await refresh();}catch(x){msg('verify-msg',x.message,true);}};
-await Promise.all([refresh(),loadSelects()]);
+const tasks=await Promise.allSettled([refresh(),loadSelects()]);
+if(tasks.some(x=>x.status==='rejected')){
+ const errors=tasks.filter(x=>x.status==='rejected').map(x=>x.reason?.message||'Data request failed');
+ $('notice').textContent='Admin access is valid, but some data failed to load: '+errors.join(' · ')+' Use Refresh or sign in again.';
+ $('notice').classList.add('error');
+ if(tasks[0].status==='rejected'){
+  $('orders').innerHTML='<div class="notice error">Could not load dashboard data: '+esc(errors[0])+'</div>';
+  $('tests').innerHTML='<div class="notice error">Could not load test catalog.</div>';
+  ['stat-patients','stat-tests','stat-orders','stat-results'].forEach(id=>$(id).textContent='—');
+ }
+ if(tasks[1].status==='rejected'){
+  ['order-patient','order-test','result-item','verify-patient','status-order','link-patient'].forEach(id=>{const el=$(id);if(el)el.innerHTML='<option value="">Load failed — refresh portal</option>';});
+  $('verify-preview').innerHTML='<div class="notice error">Could not load patient/report options: '+esc(errors[tasks[0].status==='rejected'?1:0])+'</div>';
+ }
+}
 }
 function printReport(report,patient){
 const w=window.open('','_blank');if(!w){alert('Allow pop-ups to print your report.');return;}
