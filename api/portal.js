@@ -154,6 +154,18 @@ async function handler(req, res) {
       await audit(db, who, 'patient.updated', { patientId: String(id) });
       return send(res, 200, { ok: true });
     }
+    if (action === 'updateTest' && req.method === 'POST') {
+      requireAdmin(who);
+      const id=oid(body.testId), name=clean(body.name,160), price=Number(body.price);
+      if(!id||!name||!Number.isFinite(price)||price<0)return send(res,400,{error:'Test name and valid rate are required.'});
+      const code=clean(body.code,40).toUpperCase();
+      const fields={name,category:clean(body.category,100)||null,price,updatedAt:new Date()};
+      if(code)fields.code=code;else fields.code=null;
+      const result=await tests.updateOne({_id:id},{$set:fields});
+      if(!result.matchedCount)return send(res,404,{error:'Test not found.'});
+      await audit(db,who,'test.updated',{testId:String(id)});
+      return send(res,200,{ok:true});
+    }
     if (action === 'createOrder' && req.method === 'POST') {
       requireAdmin(who);
       const patientId = oid(body.patientId), testId = oid(body.testId);
