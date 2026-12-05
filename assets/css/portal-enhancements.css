@@ -116,3 +116,14 @@ body[data-portal="admin"] .reset-patient-row input:checked{accent-color:var(--tl
   transition-duration:.01ms!important;scroll-behavior:auto!important;
  }
 }
+\n/* Report preview panel in admin verification workflow */
+.report-review-preview{margin:18px 0 22px;padding:20px;border:1px solid #DDE8D0;border-radius:17px;background:linear-gradient(140deg,#fff 60%,#F4F8EA);color:#172B3A;box-shadow:0 8px 24px rgba(27,47,71,.045)}
+.report-review-preview .preview-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding-bottom:14px;margin-bottom:14px;border-bottom:1px solid #E5ECD9}
+.report-review-preview .preview-brand{font-weight:800;color:#3536A0;letter-spacing:.02em}.report-review-preview .preview-status{font-size:12px;font-weight:700;color:#76520B;background:#FFF3CD;border:1px solid #F2D98A;border-radius:99px;padding:6px 10px}
+.report-review-preview .preview-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.report-review-preview .preview-field{padding:11px 13px;background:rgba(255,255,255,.8);border:1px solid #E9EFE2;border-radius:11px;min-width:0}
+.report-review-preview .preview-field small{display:block;color:#78866E;font-size:11px;text-transform:uppercase;letter-spacing:.055em;margin-bottom:5px}
+.report-review-preview .preview-field strong{display:block;color:#22236F;overflow-wrap:anywhere;font-size:14px;white-space:pre-wrap}
+.report-review-preview .preview-result{margin-top:12px;padding:15px;border-radius:13px;background:#F0F6DF;border:1px solid #DDE9C8}
+.report-review-preview .preview-result small{display:block;color:#617A3A;font-size:11px;text-transform:uppercase;margin-bottom:6px}.report-review-preview .preview-result strong{font-size:20px;color:#22236F;white-space:pre-wrap;overflow-wrap:anywhere}
+@media(max-width:600px){.report-review-preview{padding:15px}.report-review-preview .preview-grid{grid-template-columns:1fr}}
