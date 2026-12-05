@@ -1,0 +1,43 @@
+/* Talha LABS — site-wide visual refresh */
+:root{--tl-ink:#14233b;--tl-blue:#263a91;--tl-blue-2:#465bd0;--tl-lime:#a8d64a;--tl-line:rgba(35,55,105,.12);--tl-shadow:0 18px 48px rgba(24,42,91,.09);--tl-shadow-hover:0 24px 58px rgba(24,42,91,.15)}
+html{scroll-behavior:smooth;scroll-padding-top:96px}
+body{color:var(--tl-ink);text-rendering:optimizeLegibility;-webkit-font-smoothing:antialiased}
+::selection{background:rgba(168,214,74,.35);color:#17254b}
+:focus-visible{outline:3px solid rgba(70,91,208,.65);outline-offset:3px;border-radius:8px}
+a,button,input,select,textarea,[role=button]{transition:color .22s ease,background-color .22s ease,border-color .22s ease,box-shadow .25s ease,transform .25s cubic-bezier(.2,.75,.25,1)}
+a:not(.btn):not(.button):hover{color:var(--tl-blue-2)}
+button,.btn,.button,[type=submit]{cursor:pointer}
+.btn:hover,.button:hover,button:not(:disabled):hover,[type=submit]:hover{transform:translateY(-2px);box-shadow:0 10px 25px rgba(38,58,145,.18)}
+.btn:active,.button:active,button:active{transform:translateY(0) scale(.985)}
+header,.top,.navbar,.site-header{backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
+header a,nav a{transition:color .2s ease,background .2s ease,transform .2s ease}
+nav a:hover{transform:translateY(-1px)}
+main{animation:tl-page-in .55s ease both}
+h1,h2,h3{letter-spacing:-.035em;text-wrap:balance}
+p{line-height:1.72}
+img,video{max-width:100%;height:auto}
+.card,.service-card,.feature-card,.team-card,.rate-card,.contact-card,.info-card,.test-card,.panel,.stat-card,.metric-card,.admin-card,.dashboard-card,.welcome,.auth-card,.auth-shell .auth-card,.patient-hero,.report-card,.order-card{border-color:var(--tl-line);transition:transform .3s cubic-bezier(.2,.75,.25,1),box-shadow .3s ease,border-color .3s ease}
+.card:hover,.service-card:hover,.feature-card:hover,.team-card:hover,.rate-card:hover,.contact-card:hover,.info-card:hover,.test-card:hover,.report-card:hover,.order-card:hover{transform:translateY(-4px);box-shadow:var(--tl-shadow-hover);border-color:rgba(70,91,208,.24)}
+:is(.hero,.welcome,.patient-hero,.auth-card,.admin-shell,.wrap) :is(input,select,textarea){transition:border-color .2s ease,box-shadow .2s ease,background .2s ease}
+input:focus,select:focus,textarea:focus{border-color:var(--tl-blue-2)!important;box-shadow:0 0 0 4px rgba(70,91,208,.11)!important}
+table{border-collapse:separate;border-spacing:0}
+tbody tr{transition:background .18s ease}
+tbody tr:hover{background:rgba(70,91,208,.045)}
+details{border-radius:14px;transition:border-color .2s ease,background .2s ease}
+details[open]{background:rgba(70,91,208,.025)}
+summary{cursor:pointer}
+hr{border:0;border-top:1px solid var(--tl-line)}
+footer{border-color:var(--tl-line)}
+/* Scroll entrance is enabled only when JS successfully initializes */
+.tl-motion-ready .tl-reveal{opacity:0;transform:translateY(18px);transition:opacity .65s ease,transform .65s cubic-bezier(.2,.75,.25,1)}
+.tl-motion-ready .tl-reveal.tl-visible{opacity:1;transform:translateY(0)}
+.tl-motion-ready .tl-reveal[data-tl-delay="1"]{transition-delay:70ms}
+.tl-motion-ready .tl-reveal[data-tl-delay="2"]{transition-delay:140ms}
+.tl-motion-ready .tl-reveal[data-tl-delay="3"]{transition-delay:210ms}
+@keyframes tl-page-in{from{opacity:.75;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}
+@keyframes tl-soft-float{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+@keyframes tl-glow{0%,100%{box-shadow:0 0 0 0 rgba(168,214,74,.12)}50%{box-shadow:0 0 0 8px rgba(168,214,74,0)}}
+.hero :is(.hero-image,.hero-visual,.hero-art,.hero-graphic),.patient-graphic{animation:tl-soft-float 7s ease-in-out infinite}
+.pulse-dot,.status-dot{animation:tl-glow 2.8s ease-in-out infinite}
+@media(max-width:760px){html{scroll-padding-top:72px}.card:hover,.service-card:hover,.feature-card:hover,.team-card:hover,.rate-card:hover,.contact-card:hover{transform:translateY(-2px)}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}.tl-motion-ready .tl-reveal{opacity:1;transform:none}}
