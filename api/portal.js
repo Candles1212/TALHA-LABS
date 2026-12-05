@@ -144,6 +144,16 @@ async function handler(req, res) {
       await audit(db, who, 'test.created', { testName: name });
       return send(res, 201, { test: doc });
     }
+    if (action === 'updatePatient' && req.method === 'POST') {
+      requireAdmin(who);
+      const id = oid(body.patientId), name = clean(body.fullName, 140);
+      if (!id || !name) return send(res, 400, { error: 'Patient ID and name required.' });
+      const email = clean(body.email, 254).toLowerCase();
+      const result = await patients.updateOne({ _id: id }, { $set: { fullName: name, email: email || null, emailNormalized: email || null, phone: clean(body.phone, 30) || null, ageYears: body.ageYears === '' ? null : Math.max(0, Math.min(120, Number(body.ageYears))), gender: clean(body.gender, 30) || null, address: clean(body.address, 500) || null, updatedAt: new Date() } });
+      if (!result.matchedCount) return send(res, 404, { error: 'Patient not found.' });
+      await audit(db, who, 'patient.updated', { patientId: String(id) });
+      return send(res, 200, { ok: true });
+    }
     if (action === 'createOrder' && req.method === 'POST') {
       requireAdmin(who);
       const patientId = oid(body.patientId), testId = oid(body.testId);
