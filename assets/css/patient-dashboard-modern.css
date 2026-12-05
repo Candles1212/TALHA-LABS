@@ -87,3 +87,58 @@ body[data-portal="patient"] .footer{padding:30px 18px 38px}
  body[data-portal="patient"] .patient-hero *,
  body[data-portal="patient"] .stat{animation:none!important;transition:none!important}
 }
+
+/* Expanded patient portal interaction and editorial styling */
+body[data-portal="patient"]{scroll-behavior:smooth}
+body[data-portal="patient"] .patient-shortcuts{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:18px 0 22px;padding:9px;background:rgba(255,255,255,.82);border:1px solid #e8edf4;border-radius:17px;box-shadow:0 8px 24px rgba(31,43,68,.035);backdrop-filter:blur(12px)}
+body[data-portal="patient"] .shortcut{display:inline-flex;align-items:center;gap:9px;padding:11px 15px;border-radius:11px;color:#647188;text-decoration:none;font-size:12px;font-weight:700;transition:background .22s ease,color .22s ease,transform .22s ease}
+body[data-portal="patient"] .shortcut:hover{background:#f0f5e3;color:#4f761c;transform:translateY(-1px)}
+body[data-portal="patient"] .shortcut.active{background:#3536a0;color:white;box-shadow:0 5px 12px rgba(53,54,160,.17)}
+body[data-portal="patient"] .shortcut-icon{display:grid;place-items:center;width:23px;height:23px;border-radius:7px;background:rgba(166,211,67,.19);font-size:13px}
+body[data-portal="patient"] .patient-summary{grid-template-columns:repeat(4,minmax(0,1fr))}
+body[data-portal="patient"] .patient-count-card{background:linear-gradient(145deg,#fff,#fafcf6);border:1px solid #e8efdf}
+body[data-portal="patient"] .patient-count-card strong{color:#3536a0}
+body[data-portal="patient"] .patient-data-panel{scroll-margin-top:22px}
+body[data-portal="patient"] .panel-heading-row{display:flex;align-items:center;justify-content:space-between;gap:20px;margin-bottom:18px}
+body[data-portal="patient"] .panel-heading-row h2{margin:5px 0 7px}
+body[data-portal="patient"] .section-kicker{font-size:9px;font-weight:850;letter-spacing:.15em;color:#759a36}
+body[data-portal="patient"] .panel-intro{margin:0;color:#7b8798;font-size:12px;line-height:1.6}
+body[data-portal="patient"] .panel-icon{display:grid;place-items:center;flex:0 0 46px;height:46px;border-radius:15px;background:#eff5df;color:#5b8426;font-size:20px}
+body[data-portal="patient"] .panel-icon.report-icon{background:#eeefff;color:#4d4fb0}
+body[data-portal="patient"] .patient-table-tools{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 13px}
+body[data-portal="patient"] .table-record-count{font-size:11px;font-weight:700;color:#8792a2}
+body[data-portal="patient"] .patient-search{display:flex;align-items:center;gap:8px;width:min(260px,100%);padding:0 12px;border:1px solid #e6ebf1;border-radius:11px;background:#fbfcfe;color:#8b96a7}
+body[data-portal="patient"] .patient-search:focus-within{border-color:#9da0e2;box-shadow:0 0 0 3px rgba(53,54,160,.08)}
+body[data-portal="patient"] .patient-search input{width:100%;min-width:0;padding:10px 0;border:0;outline:0;background:transparent;color:#27364b;font:inherit;font-size:12px}
+body[data-portal="patient"] .patient-search input::placeholder{color:#a0a9b6}
+body[data-portal="patient"] .medical-note{display:flex;gap:9px;align-items:flex-start;margin:16px 0 0;padding:13px 15px;border-radius:12px;background:#f7f9f3;color:#75816a;font-size:11px;line-height:1.7}
+body[data-portal="patient"] .medical-note span{color:#719a32;font-size:15px}
+body[data-portal="patient"] .patient-help-panel{display:flex;align-items:center;gap:20px;margin:22px 0 10px;padding:clamp(20px,3vw,30px);border:1px solid #e4e9f5;border-radius:23px;background:linear-gradient(115deg,#f4f5ff,#fff 66%,#f4f8e9);box-shadow:0 12px 35px rgba(35,44,93,.045)}
+body[data-portal="patient"] .help-mark{display:grid;place-items:center;flex:0 0 54px;height:54px;border-radius:18px;background:#3536a0;color:#fff;font-size:23px;box-shadow:0 9px 20px rgba(53,54,160,.18)}
+body[data-portal="patient"] .help-copy{flex:1}
+body[data-portal="patient"] .help-copy h2{margin:6px 0 8px;color:#28296f;font-size:19px;letter-spacing:-.035em}
+body[data-portal="patient"] .help-copy p{max-width:740px;margin:0;color:#68758b;font-size:12px;line-height:1.8}
+body[data-portal="patient"] .help-pill{white-space:nowrap;padding:9px 12px;border-radius:999px;background:#eaf2d8;color:#5d8424;font-size:10px;font-weight:800}
+body[data-portal="patient"] .patient-footer{display:flex;justify-content:space-between;gap:14px;max-width:1160px;margin:auto;color:#929bad;font-size:11px}
+body[data-portal="patient"] .patient-footer>span:first-child{font-weight:800;color:#59657a;letter-spacing:.08em}
+body[data-portal="patient"] .patient-footer i{font-style:normal;color:#a6d343}
+body[data-portal="patient"] .patient-search-empty{padding:20px;text-align:center;color:#8490a2;font-size:12px}
+body[data-portal="patient"] #orders tbody tr,body[data-portal="patient"] #reports tbody tr{animation:patientRowIn .35s ease both}
+body[data-portal="patient"] #orders tbody tr:nth-child(2),body[data-portal="patient"] #reports tbody tr:nth-child(2){animation-delay:.04s}
+body[data-portal="patient"] #orders tbody tr:nth-child(3),body[data-portal="patient"] #reports tbody tr:nth-child(3){animation-delay:.08s}
+@keyframes patientRowIn{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+@media(max-width:900px){body[data-portal="patient"] .patient-summary{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){
+ body[data-portal="patient"] .patient-shortcuts{gap:4px;padding:6px}
+ body[data-portal="patient"] .shortcut{flex:1;justify-content:center;padding:10px 8px;font-size:11px}
+ body[data-portal="patient"] .shortcut-icon{display:none}
+ body[data-portal="patient"] .panel-heading-row{align-items:flex-start}
+ body[data-portal="patient"] .panel-icon{flex-basis:38px;height:38px;border-radius:12px}
+ body[data-portal="patient"] .patient-table-tools{align-items:stretch;flex-direction:column}
+ body[data-portal="patient"] .patient-search{width:100%;box-sizing:border-box}
+ body[data-portal="patient"] .patient-help-panel{align-items:flex-start;gap:13px;flex-wrap:wrap}
+ body[data-portal="patient"] .help-mark{flex-basis:42px;height:42px;border-radius:14px}
+ body[data-portal="patient"] .help-pill{margin-left:55px}
+ body[data-portal="patient"] .patient-footer{flex-direction:column;align-items:center;text-align:center}
+}
+@media(prefers-reduced-motion:reduce){body[data-portal="patient"] .shortcut,body[data-portal="patient"] #orders tbody tr,body[data-portal="patient"] #reports tbody tr{animation:none!important;transition:none!important}}
