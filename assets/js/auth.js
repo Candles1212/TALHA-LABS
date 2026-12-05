@@ -73,6 +73,7 @@
         if (signUp.error) throw signUp.error;
         showStatus(signUp.data.session ? 'Account created. Opening your patient portal…' : 'Registration received. Check your email to verify your account, then sign in.', 'success');
         if (signUp.data.session) window.location.assign(CALLBACK_URL);
+        else setBusy(false);
       } else {
         var signIn = await supabase.auth.signInWithPassword({ email: email, password: pass });
         if (signIn.error) throw signIn.error;
