@@ -1,0 +1,89 @@
+/* Talha LABS Patient Portal — modern visual layer (UI-only; portal.js IDs and flows stay intact) */
+body[data-portal="patient"]{
+  --patient-ink:#182b40;--patient-blue:#3536a0;--patient-blue-dark:#22236f;
+  --patient-lime:#a6d343;--patient-lime-dark:#6d9e20;--patient-mist:#f4f8ed;
+  background:
+    radial-gradient(ellipse at 85% 8%,rgba(166,211,67,.19),transparent 25rem),
+    radial-gradient(ellipse at 5% 42%,rgba(53,54,160,.08),transparent 28rem),
+    #f7f9fc;
+}
+body[data-portal="patient"] .top{padding:15px clamp(18px,4vw,58px);border-bottom:1px solid rgba(53,54,160,.09)}
+body[data-portal="patient"] .brand{font-size:21px;letter-spacing:-.055em}
+body[data-portal="patient"] .top-actions{gap:12px}
+body[data-portal="patient"] .top-actions .btn{min-height:42px;padding:11px 17px}
+body[data-portal="patient"] .wrap{max-width:1160px;margin:34px auto 56px}
+body[data-portal="patient"] .patient-hero{
+  display:grid;grid-template-columns:minmax(0,1.25fr) minmax(210px,.75fr);align-items:center;
+  gap:22px;min-height:230px;padding:clamp(24px,4vw,42px);
+  position:relative;isolation:isolate;overflow:hidden;border:1px solid #e4ebd9;border-radius:30px;
+  background:linear-gradient(118deg,#fff 0%,#fbfdf7 53%,#eef6df 100%);
+  box-shadow:0 22px 55px rgba(29,43,67,.075);
+}
+body[data-portal="patient"] .patient-hero::before{
+  content:"";position:absolute;z-index:-1;right:12%;top:-130px;width:330px;height:330px;
+  border:1px solid rgba(166,211,67,.25);border-radius:50%;
+  box-shadow:0 0 0 32px rgba(166,211,67,.055),0 0 0 66px rgba(53,54,160,.035);
+}
+body[data-portal="patient"] .hero-eyebrow{
+  display:inline-flex;align-items:center;gap:8px;margin:0 0 15px;padding:7px 11px;
+  border-radius:999px;background:#f0f6df;color:#547d1c;font-size:11px;font-weight:800;
+  letter-spacing:.1em;text-transform:uppercase;
+}
+body[data-portal="patient"] .hero-eyebrow .pulse-dot{width:7px;height:7px;border-radius:50%;background:#8bbd32;box-shadow:0 0 0 4px rgba(166,211,67,.2)}
+body[data-portal="patient"] .patient-hero h1{max-width:560px;font-size:clamp(28px,4vw,43px);line-height:1.12;letter-spacing:-.055em;margin:0 0 12px;color:var(--patient-blue-dark)}
+body[data-portal="patient"] .patient-hero .hero-subtitle{max-width:490px;line-height:1.7;font-size:14px;color:#637188;margin:0}
+body[data-portal="patient"] .patient-identity{display:flex;align-items:center;gap:9px;margin-top:19px;font-size:13px;color:#657389}
+body[data-portal="patient"] .patient-identity strong{color:#2a3850}
+body[data-portal="patient"] .identity-avatar{display:grid;place-items:center;width:34px;height:34px;border-radius:12px;background:#e9f2d7;color:#527c1b;font-size:13px;font-weight:800}
+body[data-portal="patient"] .patient-graphic{position:relative;display:grid;place-items:center;min-height:180px}
+body[data-portal="patient"] .patient-graphic .graphic-orbit{position:absolute;width:188px;height:188px;border:1px solid rgba(109,158,32,.22);border-radius:50%;animation:patientOrbit 28s linear infinite}
+body[data-portal="patient"] .patient-graphic .graphic-orbit::before,
+body[data-portal="patient"] .patient-graphic .graphic-orbit::after{content:"";position:absolute;width:12px;height:12px;border-radius:50%;background:#a6d343;box-shadow:0 0 0 7px rgba(166,211,67,.13)}
+body[data-portal="patient"] .patient-graphic .graphic-orbit::before{top:21px;left:25px}
+body[data-portal="patient"] .patient-graphic .graphic-orbit::after{right:15px;bottom:40px;width:8px;height:8px;background:#5556bc}
+body[data-portal="patient"] .patient-graphic .graphic-core{position:relative;display:grid;place-items:center;width:136px;height:136px;border-radius:38px;background:linear-gradient(145deg,#fff,#f0f6df);border:1px solid #e2ebd2;box-shadow:0 18px 40px rgba(53,54,160,.13),inset 0 1px #fff;transform:rotate(-5deg);animation:patientFloat 5s ease-in-out infinite}
+body[data-portal="patient"] .patient-graphic svg{width:94px;height:94px;transform:rotate(5deg)}
+body[data-portal="patient"] .patient-graphic .graphic-tag{position:absolute;right:0;bottom:12px;padding:10px 13px;border:1px solid #e7eddf;border-radius:13px;background:rgba(255,255,255,.91);box-shadow:0 8px 24px rgba(30,45,70,.08);font-size:11px;font-weight:750;color:#3e5e1b;backdrop-filter:blur(8px)}
+body[data-portal="patient"] #notice{border-radius:14px;padding:14px 17px;line-height:1.6}
+body[data-portal="patient"] .cards{grid-template-columns:repeat(2,minmax(0,1fr));margin:24px 0 28px;gap:18px}
+body[data-portal="patient"] .stat{padding:22px 24px;min-height:130px}
+body[data-portal="patient"] .stat label{display:flex;align-items:center;gap:8px;font-size:11px;letter-spacing:.08em}
+body[data-portal="patient"] .stat label::before{content:"";width:7px;height:7px;border-radius:3px;background:var(--patient-lime)}
+body[data-portal="patient"] .stat strong{font-size:clamp(21px,3vw,28px);letter-spacing:-.04em;overflow-wrap:anywhere}
+body[data-portal="patient"] .stat .muted{font-size:12px;margin:8px 0 0}
+body[data-portal="patient"] .panel{padding:clamp(19px,3vw,28px);margin:20px 0;border-radius:23px}
+body[data-portal="patient"] .panel h2{font-size:18px;letter-spacing:-.025em;margin-bottom:18px}
+body[data-portal="patient"] .panel h2::before{height:21px}
+body[data-portal="patient"] .table-wrap{border:1px solid #edf1e7;border-radius:15px;background:#fff}
+body[data-portal="patient"] table{min-width:520px}
+body[data-portal="patient"] th{padding:14px 16px;background:#f7f9f3;font-size:10px;letter-spacing:.09em}
+body[data-portal="patient"] td{padding:15px 16px;font-size:13px}
+body[data-portal="patient"] tbody tr:last-child td{border-bottom:0}
+body[data-portal="patient"] .report-print{white-space:nowrap;font-size:12px;padding:9px 12px}
+body[data-portal="patient"] .empty{padding:24px 18px;text-align:center;line-height:1.7}
+body[data-portal="patient"] .footer{padding:30px 18px 38px}
+@keyframes patientFloat{0%,100%{transform:rotate(-5deg) translateY(0)}50%{transform:rotate(-2deg) translateY(-8px)}}
+@keyframes patientOrbit{to{transform:rotate(360deg)}}
+@media(max-width:720px){
+ body[data-portal="patient"] .wrap{margin:22px auto 36px}
+ body[data-portal="patient"] .patient-hero{grid-template-columns:1fr;gap:5px;padding:25px 22px;border-radius:23px}
+ body[data-portal="patient"] .patient-graphic{min-height:155px;margin-top:8px}
+ body[data-portal="patient"] .patient-graphic .graphic-orbit{width:150px;height:150px}
+ body[data-portal="patient"] .patient-graphic .graphic-core{width:112px;height:112px;border-radius:31px}
+ body[data-portal="patient"] .patient-graphic svg{width:78px;height:78px}
+ body[data-portal="patient"] .patient-graphic .graphic-tag{right:calc(50% - 115px);bottom:0}
+ body[data-portal="patient"] .cards{gap:12px;margin:18px 0 22px}
+ body[data-portal="patient"] .stat{padding:17px 15px;min-height:116px}
+ body[data-portal="patient"] .panel{padding:18px 15px;border-radius:19px}
+ body[data-portal="patient"] .top-actions{gap:7px}
+ body[data-portal="patient"] .top-actions .btn{padding:10px 11px;font-size:12px}
+}
+@media(max-width:390px){
+ body[data-portal="patient"] .cards{grid-template-columns:1fr}
+ body[data-portal="patient"] .patient-hero h1{font-size:29px}
+}
+@media(prefers-reduced-motion:reduce){
+ body[data-portal="patient"] .patient-graphic *,
+ body[data-portal="patient"] .patient-hero *,
+ body[data-portal="patient"] .stat{animation:none!important;transition:none!important}
+}
