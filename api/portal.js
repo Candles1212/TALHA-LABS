@@ -291,6 +291,37 @@ async function handler(req, res) {
       await audit(db, who, 'result.verified', { orderNumber: result.orderNumber });
       return send(res, 200, { ok: true });
     }
+    if (action === 'adminRecords' && req.method === 'GET') {
+      requireAdmin(who);
+      const [orderRows, resultRows] = await Promise.all([
+        orders.find({}, { projection: { orderNumber:1, patientName:1, patientCode:1, subtotal:1, discount:1, total:1, paidAmount:1, paymentStatus:1, notes:1, status:1, createdAt:1 } }).sort({createdAt:-1}).limit(300).toArray(),
+        results.find({}, { projection: { orderNumber:1, patientName:1, patientCode:1, testName:1, value:1, remarks:1, isVerified:1, createdAt:1 } }).sort({createdAt:-1}).limit(300).toArray()
+      ]);
+      return send(res, 200, { orders: orderRows, results: resultRows });
+    }
+    if (action === 'updateOrderDetails' && req.method === 'POST') {
+      requireAdmin(who);
+      const id=oid(body.orderId), discount=Number(body.discount), paid=Number(body.paid);
+      if(!id||!Number.isFinite(discount)||!Number.isFinite(paid)||discount<0||paid<0)return send(res,400,{error:'Enter valid discount and payment amounts.'});
+      const order=await orders.findOne({_id:id});
+      if(!order)return send(res,404,{error:'Order not found.'});
+      const subtotal=Number(order.subtotal??order.priceAtOrder??order.total??0), total=Math.max(0,subtotal-discount);
+      if(discount>subtotal||paid>total)return send(res,400,{error:'Discount or payment cannot exceed the order amount.'});
+      const paymentStatus=paid>=total?'paid':paid>0?'partial':'unpaid';
+      await orders.updateOne({_id:id},{$set:{discount,total,paidAmount:paid,paymentStatus,notes:clean(body.notes,500)||null,updatedAt:new Date(),updatedBy:who.user.id}});
+      await audit(db,who,'order.details_updated',{orderNumber:order.orderNumber});
+      return send(res,200,{ok:true});
+    }
+    if (action === 'updateResultDraft' && req.method === 'POST') {
+      requireAdmin(who);
+      const id=oid(body.resultId), value=clean(body.value,1000);
+      if(!id||!value)return send(res,400,{error:'A valid result ID and result value are required.'});
+      const existing=await results.findOne({_id:id,isVerified:false});
+      if(!existing)return send(res,409,{error:'Only unverified results can be edited. Verified reports must not be altered here.'});
+      await results.updateOne({_id:id,isVerified:false},{$set:{value,remarks:clean(body.remarks,1000)||null,updatedAt:new Date(),updatedBy:who.user.id}});
+      await audit(db,who,'result.draft_updated',{orderNumber:existing.orderNumber});
+      return send(res,200,{ok:true});
+    }
     if (action === 'updateOrder' && req.method === 'POST') {
       requireAdmin(who);
       const orderId = oid(body.orderId), status = clean(body.status, 30);
